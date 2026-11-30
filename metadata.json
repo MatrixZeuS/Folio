@@ -1,0 +1,8 @@
+{
+  "name": "The Antiquarian Folio",
+  "description": "A private Victorian digital library and 3D StPageFlip book reader with curated illustrated folios, PDF bookbinding, ambient study environments, and multi-user persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

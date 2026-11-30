@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated scholar profile, ambient preferences, and reading statistics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "crestId": {
+          "type": "string",
+          "enum": ["owl", "astrolabe", "quill", "botanical", "horology", "raven"]
+        },
+        "totalPagesRead": {
+          "type": "number"
+        },
+        "booksCompleted": {
+          "type": "number"
+        },
+        "environment": {
+          "type": "string",
+          "enum": ["candlelit", "conservatory", "midnight"]
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "defaultZoom": {
+          "type": "number"
+        },
+        "pageTurnPhysics": {
+          "type": "boolean"
+        },
+        "dateJoined": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "crestId",
+        "totalPagesRead",
+        "booksCompleted",
+        "environment",
+        "soundEnabled",
+        "defaultZoom",
+        "pageTurnPhysics",
+        "dateJoined",
+        "lastActiveAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserBook": {
+      "title": "UserBook",
+      "description": "User-scoped volume metadata, reading progress, and favorite status.",
+      "type": "object",
+      "properties": {
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "publicationYear": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "genre": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["curated", "pdf"]
+        },
+        "coverColor": {
+          "type": "string",
+          "enum": ["navy", "forest", "oxblood", "espresso"]
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "totalPages": {
+          "type": "number"
+        },
+        "currentPage": {
+          "type": "number"
+        },
+        "highestPageReached": {
+          "type": "number"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "dateAdded": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastOpened": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "fileSize": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookId",
+        "ownerId",
+        "title",
+        "author",
+        "sourceType",
+        "coverColor",
+        "totalPages",
+        "currentPage",
+        "highestPageReached",
+        "favorite",
+        "completed",
+        "dateAdded",
+        "lastOpened",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookmarkRecord": {
+      "title": "BookmarkRecord",
+      "description": "Saved crimson silk ribbon bookmark inside a volume.",
+      "type": "object",
+      "properties": {
+        "bookmarkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pageNumber": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookmarkId",
+        "ownerId",
+        "bookId",
+        "pageNumber",
+        "createdAt"
+      ]
+    },
+    "ReadingHistoryEntry": {
+      "title": "ReadingHistoryEntry",
+      "description": "Chronological reading progress entry for a scholar.",
+      "type": "object",
+      "properties": {
+        "historyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "pageNumber": {
+          "type": "number"
+        },
+        "pagesRead": {
+          "type": "number"
+        },
+        "totalPages": {
+          "type": "number"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "historyId",
+        "ownerId",
+        "bookId",
+        "bookTitle",
+        "pageNumber",
+        "pagesRead",
+        "totalPages",
+        "timestamp"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, ambient desk preferences, and reading statistics."
+    },
+    "/users/{userId}/books/{bookId}": {
+      "schema": { "$ref": "#/entities/UserBook" },
+      "description": "User-owned book records and reading progress."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkRecord" },
+      "description": "User-owned ribbon bookmarks."
+    },
+    "/users/{userId}/readingHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/ReadingHistoryEntry" },
+      "description": "User-owned reading history timeline entries."
+    }
+  }
+}

@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ambient Desk Settings — The Antiquarian Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mahogany': '#1c120c',
+        'espresso': '#2b1b12',
+        'parchment': '#f2e6d0',
+        'parchment-aged': '#e3d0ae',
+        'brass': '#c59b4b',
+        'brass-aged': '#8c6628',
+        'sepia': '#3b2a1e',
+        'crimson': '#8a2822',
+        'primary': '#8a2822',
+        'on-primary': '#f2e6d0',
+        'secondary': '#c59b4b',
+        'on-secondary': '#1c120c',
+        'surface': '#1c120c',
+        'on-surface': '#f2e6d0',
+        'surface-container': '#2b1b12',
+        'on-surface-container': '#e3d0ae',
+        'surface-parchment': '#f2e6d0',
+        'on-surface-parchment': '#3b2a1e',
+        'surface-parchment-warm': '#e3d0ae',
+        'on-surface-parchment-warm': '#3b2a1e',
+        'outline': '#8c6628',
+        'outline-variant': '#52443c',
+        'muted': '#baa79e',
+        'sepia-muted': '#665E4C',
+        'aged-leather': '#3A2519',
+        'antique-gold': '#D6B46A',
+        'warm-linen': '#E8DEC8',
+        'ink-black': '#211810',
+        'oxblood': '#6B252B',
+        'forest-green': '#304C3A',
+        'navy': '#1B2838',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Crimson Text"', 'sans-serif'],
+        'label': ['"Cormorant Garamond"', 'sans-serif'],
+        'mono': ['"Courier Prime"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.6px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'clasp-toggle': '220ms',
+        'folio-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'clasp-toggle': '0ms',
+        'folio-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'clasp-toggle': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'folio-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&amp;family=Courier+Prime:wght@400;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .study-vignette {
+      background: radial-gradient(ellipse at 50% 15%, rgba(197, 155, 75, 0.1) 0%, rgba(28, 18, 12, 0.4) 55%, rgba(10, 5, 2, 0.9) 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] w-full relative flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="fixed inset-0 study-vignette pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Top Brass-Trimmed Ledger Navigation Bar -->
+    <header class="sticky top-0 z-20 bg-surface-container/95 border-b border-outline/80 shadow-xl">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../mahogany-bookshelf/MahoganyBookshelf.html" class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-full bg-primary border border-brass flex items-center justify-center shadow-md">
+            <span data-design-text-token="title-lg" class="font-display text-title-lg italic text-on-primary">A.V.</span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md italic text-parchment">The Antiquarian Folio</span>
+        </a>
+
+        <nav aria-label="Primary Archive Navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="../mahogany-bookshelf/MahoganyBookshelf.html" class="font-label text-label-lg uppercase tracking-widest text-muted hover:text-parchment pb-gutter-xs border-b-2 border-transparent">
+            <span data-design-text-token="label-lg">Library</span>
+          </a>
+          <a href="../personal-collection/PersonalCollection.html" class="font-label text-label-lg uppercase tracking-widest text-muted hover:text-parchment pb-gutter-xs border-b-2 border-transparent">
+            <span data-design-text-token="label-lg">My Collection</span>
+          </a>
+          <a href="../reading-history/ReadingHistory.html" class="font-label text-label-lg uppercase tracking-widest text-muted hover:text-parchment pb-gutter-xs border-b-2 border-transparent">
+            <span data-design-text-token="label-lg">Reading History</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="../candlelit-reading-desk/CandlelitReadingDesk.html" class="px-gutter-md py-gutter-xs rounded-md bg-brass text-ink-black font-label text-label-lg hover:bg-antique-gold transition-colors">
+            <span data-design-text-token="label-lg">Return to Desk</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Settings Content -->
+    <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-lg">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase tracking-widest text-brass">Study Atmosphere &amp; Instruments</span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg italic text-parchment">Ambient Desk Settings</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Calibrate your lighting environment, acoustic ambience, and folio reading scale.</p>
+      </header>
+
+      <!-- Three Environment Previews -->
+      <section aria-label="Reading Environment Themes" class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md italic text-brass">Desk Environment</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+
+          <!-- Theme 1: Candlelit Study (Active) -->
+          <button type="button" onclick="selectEnv(this)" aria-pressed="true" class="env-card text-left rounded-lg bg-surface-container border-2 border-brass p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-xl">
+            <div class="h-28 rounded-DEFAULT bg-surface border border-brass/50 p-gutter-md flex items-center justify-center">
+              <div class="w-24 h-16 rounded-sm bg-surface-parchment border border-brass-aged flex items-center justify-center">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia">Fol. XII</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg italic text-parchment">Candlelit Study</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Deep mahogany, warm amber glow, sepia parchment.</p>
+              </div>
+              <span class="material-symbols-outlined text-title-lg shrink-0 text-brass" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            </div>
+          </button>
+
+          <!-- Theme 2: Morning Conservatory -->
+          <button type="button" onclick="selectEnv(this)" aria-pressed="false" class="env-card text-left rounded-lg bg-surface-container border border-outline hover:border-brass p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-xl">
+            <div class="h-28 rounded-DEFAULT bg-warm-linen border border-brass-aged p-gutter-md flex items-center justify-center">
+              <div class="w-24 h-16 rounded-sm bg-surface-parchment border border-sepia-muted/50 flex items-center justify-center">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-black">Fol. XII</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg italic text-parchment">Morning Conservatory</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Sunlit aged linen, natural daylight, crisp contrast.</p>
+              </div>
+              <span class="material-symbols-outlined text-title-lg shrink-0 text-muted" style="font-variation-settings: &#39;FILL&#39; 0;">radio_button_unchecked</span>
+            </div>
+          </button>
+
+          <!-- Theme 3: Midnight Archives -->
+          <button type="button" onclick="selectEnv(this)" aria-pressed="false" class="env-card text-left rounded-lg bg-surface-container border border-outline hover:border-brass p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-xl">
+            <div class="h-28 rounded-DEFAULT bg-ink-black border border-outline-variant p-gutter-md flex items-center justify-center">
+              <div class="w-24 h-16 rounded-sm bg-aged-leather border border-brass-aged/60 flex items-center justify-center">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment-aged">Fol. XII</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg italic text-parchment">Midnight Archives</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Obsidian desk, dimmed amber light for late reading.</p>
+              </div>
+              <span class="material-symbols-outlined text-title-lg shrink-0 text-muted" style="font-variation-settings: &#39;FILL&#39; 0;">radio_button_unchecked</span>
+            </div>
+          </button>
+
+        </div>
+      </section>
+
+      <!-- Reading Preferences Ledger -->
+      <section aria-label="Reading Preferences" class="rounded-lg bg-surface-container border border-outline p-gutter-xl flex flex-col gap-gutter-lg">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md italic text-brass border-b border-outline-variant pb-gutter-sm">Reading Preferences</h2>
+
+        <div class="flex flex-col divide-y divide-outline-variant/60">
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-parchment">Hearth Crackle &amp; Page Rustle Audio</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Subtle ambient fireplace crackle and cotton-rag page-turn sound.</p>
+            </div>
+            <input type="checkbox" checked aria-label="Toggle ambient audio" class="w-5 h-5 rounded-sm bg-surface border-brass text-primary focus:ring-brass">
+          </div>
+
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-parchment">Default Magnifying Scale</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Initial optical magnification when opening a folio on the desk.</p>
+            </div>
+            <select aria-label="Default zoom level" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-surface text-parchment border border-outline font-mono text-mono-md focus:border-brass focus:ring-brass">
+              <option>1.0x (Standard)</option>
+              <option>1.25x (Comfortable)</option>
+              <option>1.5x (Magnified)</option>
+            </select>
+          </div>
+
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-parchment">3D Page-Turn Physics</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Curved parchment fold animation when advancing folios.</p>
+            </div>
+            <input type="checkbox" checked aria-label="Toggle 3D page-turn physics" class="w-5 h-5 rounded-sm bg-surface border-brass text-primary focus:ring-brass">
+          </div>
+        </div>
+
+        <footer class="pt-gutter-sm flex justify-end">
+          <a href="../candlelit-reading-desk/CandlelitReadingDesk.html" class="px-gutter-lg py-gutter-sm rounded-DEFAULT bg-brass text-ink-black border border-antique-gold shadow-lg hover:bg-antique-gold transition-colors">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase tracking-wider">Save Desk Preferences</span>
+          </a>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function selectEnv(btn) {
+      document.querySelectorAll('.env-card').forEach(function (c) {
+        c.setAttribute('aria-pressed', 'false');
+        c.classList.remove('border-2', 'border-brass');
+        c.classList.add('border', 'border-outline');
+        var icon = c.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.textContent = 'radio_button_unchecked';
+          icon.style.fontVariationSettings = "'FILL' 0";
+          icon.classList.remove('text-brass');
+          icon.classList.add('text-muted');
+        }
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('border', 'border-outline');
+      btn.classList.add('border-2', 'border-brass');
+      var activeIcon = btn.querySelector('.material-symbols-outlined');
+      if (activeIcon) {
+        activeIcon.textContent = 'check_circle';
+        activeIcon.style.fontVariationSettings = "'FILL' 1";
+        activeIcon.classList.remove('text-muted');
+        activeIcon.classList.add('text-brass');
+      }
+    }
+  </script>
+
+
+</body></html>

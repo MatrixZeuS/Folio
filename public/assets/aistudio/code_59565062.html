@@ -1,0 +1,527 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Antiquarian Folio — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'muted-pink': '#F4DDE4',
+        'on-muted-pink': '#3B1C26',
+        'soft-peach': '#FBE5D6',
+        'on-soft-peach': '#3D2314',
+        'pale-sage': '#DFE9E1',
+        'on-pale-sage': '#1C2E21',
+        'dusty-blue': '#D8E4F0',
+        'on-dusty-blue': '#1A2B3C',
+        'light-lavender': '#E7E1F3',
+        'on-light-lavender': '#271F3A',
+        'accent-rose': '#B83B5E',
+        'editorial-ochre': '#F3D24F',
+        'on-editorial-ochre': '#171717',
+        'editorial-umber': '#633D26',
+        'on-editorial-umber': '#FFFFFF',
+        'light-primary': '#171717',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F3F3F3',
+        'light-on-primary-container': '#171717',
+        'light-secondary': '#595959',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FAF9F7',
+        'light-on-secondary-container': '#171717',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#171717',
+        'light-surface': '#FAF9F7',
+        'light-on-surface': '#171717',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F7',
+        'light-surface-container': '#F3F3F3',
+        'light-surface-container-high': '#EAE8E4',
+        'light-on-surface-variant': '#595959',
+        'light-outline': '#6E6E6E',
+        'light-outline-variant': '#E6E4E0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#FAF9F7',
+        'dark-on-primary': '#171717',
+        'dark-primary-container': '#2A2928',
+        'dark-on-primary-container': '#FAF9F7',
+        'dark-secondary': '#A0A0A0',
+        'dark-on-secondary': '#171717',
+        'dark-secondary-container': '#242322',
+        'dark-on-secondary-container': '#EAE8E4',
+        'dark-background': '#171717',
+        'dark-on-background': '#FAF9F7',
+        'dark-surface': '#1E1D1C',
+        'dark-on-surface': '#FAF9F7',
+        'dark-surface-container-lowest': '#141312',
+        'dark-surface-container-low': '#1E1D1C',
+        'dark-surface-container': '#272624',
+        'dark-surface-container-high': '#32302E',
+        'dark-on-surface-variant': '#A0A0A0',
+        'dark-outline': '#777777',
+        'dark-outline-variant': '#383634',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+      },
+      borderRadius: {
+        'cover': '6px',
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'sheet': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'reading': ['"Lora"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'reading-lg': ['18px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'reading-md': ['16px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Inter:wght@400;500;600&amp;family=Lora:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-background relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact App Header -->
+    <header class="sticky top-0 z-30 bg-light-background/95 px-page-margin pt-4 pb-3 flex items-center justify-between gap-gutter-sm">
+      <a href="HomeMobile.html" class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-primary">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </span>
+        <span class="font-headline text-title-lg text-light-on-background tracking-tight" data-design-text-token="title-lg">The Antiquarian Folio</span>
+      </a>
+      <a href="../onboarding-auth-mobile/OnboardingAuthMobile.html" class="inline-flex items-center justify-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-4 py-1.5 font-label text-label-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+        <span data-design-text-token="label-md">Sign in</span>
+      </a>
+    </header>
+
+    <main class="px-page-margin space-y-section">
+
+      <!-- Welcome Section with subtle fanned book cover composition -->
+      <section class="relative pt-2 overflow-hidden">
+        <!-- Subtle fanned book composition at top-right -->
+        <div class="flex items-center justify-end gap-gutter-sm mb-3 opacity-90 pointer-events-none" aria-hidden="true">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDp-EorHR6N5sbF2yIIkglGhPycFZ0Tkd_9WxWcv2rJ2Y5NLoI34-kqdmxFeQPlB4rV-tFcgFc1sBVj0_1OgndBJ-oaFezm4pd12wGexErRae4_vYfnDr6AhgM8xnK7e8nMy0NWAPE4MlQj5yEraLqkqKC_aHA3V44ONHVc00n2F_9wGwfZsGTrXF31C7Vs-PJTq0QGm_wAa3TeELG1tyjNjcUvpjKzrY4LL4Lziw5ZxiU1G9IQ3IA7vMm-kQ" alt class="w-14 h-20 object-cover rounded-cover shadow-md -rotate-6 translate-y-1">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_6jqkYP7Y4EcwYziuaGXtIWY2PJxJkXE4fEcyIe9K_3Y4fApl5sl5ZYdXH5CsqbqAUHrWlx5Qi6oZp0h4PSZWfTb6pLllvc5SCUaFYd3IGx4QyNcL8PqGbaT0fwC0BbBWfIbsYgWMRtlYxf15XfILaU7C2Wc5T9S_MiAFbGD6__vt1MaU8hUbPrv3MedlBh7HyUQCeee8t25bm33Ghlx5PkiiokPwVTXVnUpcvbI2cTL5FXcIuz6zsYQ" alt class="w-14 h-20 object-cover rounded-cover shadow-md -rotate-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZHx96z8KeGqkWVIUiWfBPFCeJBqXn20ri3t7wF3cjnUS6yRvYIUKMUjYoaxVf9_srZc9KzBiLJxRFsIVh8z6SObs1argSuoMNE9NJ5ecSyaDdrlegsLtuSe3Jb1bcww5X6hJk5SaoZoMaN4q9H1caTHgYQQ4NiYDc5FQS11KBFo3s4avNX9_2qZ09l7HXy5f-W6jrHGA_hyCmr7US9BdZUPd_8VZamKmWIcu00G90-M32w286o2_3KMv" alt class="w-14 h-20 object-cover rounded-cover shadow-md rotate-3 translate-y-1">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5z-6iG0tWngtfANNPo3ueVKKETns9MFdS3uTOOJXuEo_ipb8ze_EuZ1T36wRV_FLPSjf4TLVNy36zsOFwHxEHG5ar-EczChx1dR4s7Xg45Dav_wljggHbIGJRuLiQGJ3TnUzxkBwgbrqwM9kjGLn_XHTRRFCy_y39aclAWt1qjhJXFSoSa2kFEbf134zX6iAcJTKyc9tF2I7FXfB7zn1g4NUBH6os2KHp_rpQmRJT1SdBwcJo" alt class="w-14 h-20 object-cover rounded-cover shadow-md rotate-6 translate-y-2">
+        </div>
+
+        <p class="font-label text-label-md text-accent-rose mb-1.5" data-design-text-token="label-md">Read less, discover more.</p>
+        <h1 class="font-headline text-display-lg-mobile text-light-on-background text-balance mb-2" data-design-text-token="display-lg-mobile">
+          Open a Book. Open Your Mind.
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty mb-5 max-w-prose" data-design-text-token="body-md">
+          Discover stories, explore new ideas and find your next favourite read.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <a href="../library-mobile/LibraryMobile.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-5 py-2.5 font-label text-label-lg transition-opacity duration-state-change hover:opacity-90">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_stories</span>
+            <span data-design-text-token="label-lg">Enter My Library</span>
+          </a>
+          <a href="../onboarding-auth-mobile/OnboardingAuthMobile.html" class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+            <span data-design-text-token="label-md">New reader tour</span>
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Book Discovery Filter Pills -->
+      <section aria-label="Book discovery filters">
+        <div role="tablist" aria-label="Discovery categories" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-1" id="discovery-tabs">
+          <button role="tab" aria-selected="true" data-filter="for-you" class="filter-pill inline-flex items-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-4 py-2 font-label text-label-md shrink-0 transition-colors duration-state-change">
+            <span data-design-text-token="label-md">For You</span>
+            <span class="inline-flex items-center justify-center rounded-full bg-light-on-primary/20 px-1.5 py-0.5 text-label-sm tabular-nums">32</span>
+          </button>
+          <button role="tab" aria-selected="false" data-filter="popular" class="filter-pill inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant px-4 py-2 font-label text-label-md shrink-0 transition-colors duration-state-change hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Popular</span>
+            <span class="text-label-sm tabular-nums">8</span>
+          </button>
+          <button role="tab" aria-selected="false" data-filter="top-picks" class="filter-pill inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant px-4 py-2 font-label text-label-md shrink-0 transition-colors duration-state-change hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Top Picks</span>
+            <span class="text-label-sm tabular-nums">6</span>
+          </button>
+          <button role="tab" aria-selected="false" data-filter="recent" class="filter-pill inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant px-4 py-2 font-label text-label-md shrink-0 transition-colors duration-state-change hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Recently Added</span>
+            <span class="text-label-sm tabular-nums">4</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Featured Editorial Collection Cards -->
+      <section class="space-y-gutter-lg" aria-label="Featured collections">
+        <a href="../book-details-mobile/BookDetailsMobile.html" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative block rounded-xl bg-editorial-ochre text-on-editorial-ochre p-5 overflow-hidden shadow-sm transition-transform duration-state-change hover:-translate-y-0.5">
+          <div class="relative z-10 max-w-[60%]">
+            <p class="font-label text-label-md opacity-75 mb-1" data-design-text-token="label-md">Editor&#39;s Picks</p>
+            <h2 class="font-headline text-headline-md mb-1" data-design-text-token="headline-md">Best Books for You</h2>
+            <p class="font-body text-body-sm opacity-80" data-design-text-token="body-sm">32 books to explore</p>
+          </div>
+          <div class="absolute right-3 bottom-2 flex items-end pointer-events-none" aria-hidden="true">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoIrUgXegtFo_SUXUzPmv5s7f8tZ_CyRfHc6CIrI-8lBtONdxxK5bwCm2H9UYNjzGEx9iIrLiwZssYFQMq-nbrb1fl4-YMX_jD5VI5BJ8fo25Nnw5SobIbXcG-DlTtmSvT0_Sa7QEvMon0txFLWGIgvislbPBbPA5QNjonBH-zgi45pEXqZMXUGpO7B6Fv8qCIVJyMg5ggb24o_FDnPcE-xclnYGpoRvlVOOieOZx55OCvrwR8k-rGu2QgzGaJ" alt class="w-16 h-24 object-cover rounded-cover shadow-md -rotate-6 -mr-4">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA5hE_wIbvHN_RCnxUQJTHXUkp6yZQRL_bbhZVonTbly4UV1FnN61JD3D3Z3_xCGcdds6C7z06XHzlkiJlLZJnZP98nwPN6n55eZ5TNMeQGMBgShOosMGnfUgdnXhxa4LN7ea2dZUy4uxmujrlrxvw8P3prwBDItKWbbxxlJSoKFcKnEagcpTOtUcpUdLC6WL2z3lKG1n2GmgudWOESBMBPFKSq8rNbl-ekYTY6Ns5o-if0VyywH86n7g0" alt class="w-16 h-24 object-cover rounded-cover shadow-lg rotate-6 z-10">
+          </div>
+        </a>
+
+        <a href="../book-details-mobile/BookDetailsMobile.html" class="relative block rounded-xl bg-editorial-umber text-on-editorial-umber p-5 overflow-hidden shadow-sm transition-transform duration-state-change hover:-translate-y-0.5">
+          <div class="relative z-10 max-w-[60%]">
+            <p class="font-label text-label-md opacity-75 mb-1" data-design-text-token="label-md">Ideas that stay with you</p>
+            <h2 class="font-headline text-headline-md mb-1" data-design-text-token="headline-md">Worth Reading</h2>
+            <p class="font-body text-body-sm opacity-80" data-design-text-token="body-sm">8 timeless editions available</p>
+          </div>
+          <div class="absolute right-3 bottom-2 flex items-end pointer-events-none" aria-hidden="true">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_6jqkYP7Y4EcwYziuaGXtIWY2PJxJkXE4fEcyIe9K_3Y4fApl5sl5ZYdXH5CsqbqAUHrWlx5Qi6oZp0h4PSZWfTb6pLllvc5SCUaFYd3IGx4QyNcL8PqGbaT0fwC0BbBWfIbsYgWMRtlYxf15XfILaU7C2Wc5T9S_MiAFbGD6__vt1MaU8hUbPrv3MedlBh7HyUQCeee8t25bm33Ghlx5PkiiokPwVTXVnUpcvbI2cTL5FXcIuz6zsYQ" alt class="w-16 h-24 object-cover rounded-cover shadow-md -rotate-6 -mr-4">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDp-EorHR6N5sbF2yIIkglGhPycFZ0Tkd_9WxWcv2rJ2Y5NLoI34-kqdmxFeQPlB4rV-tFcgFc1sBVj0_1OgndBJ-oaFezm4pd12wGexErRae4_vYfnDr6AhgM8xnK7e8nMy0NWAPE4MlQj5yEraLqkqKC_aHA3V44ONHVc00n2F_9wGwfZsGTrXF31C7Vs-PJTq0QGm_wAa3TeELG1tyjNjcUvpjKzrY4LL4Lziw5ZxiU1G9IQ3IA7vMm-kQ" alt class="w-16 h-24 object-cover rounded-cover shadow-lg rotate-3 z-10">
+          </div>
+        </a>
+      </section>
+
+      <!-- Category Shelf: Popular This Week -->
+      <section class="space-y-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-background" data-design-text-token="title-md">Popular This Week</h2>
+            <span class="font-label text-label-sm text-light-outline tabular-nums" data-design-text-token="label-sm">12 books</span>
+          </div>
+          <a href="../library-mobile/LibraryMobile.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">View All</a>
+        </div>
+        <div class="flex items-start gap-gutter-lg overflow-x-auto no-scrollbar pb-2 -mx-page-margin px-page-margin">
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0 group">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoIrUgXegtFo_SUXUzPmv5s7f8tZ_CyRfHc6CIrI-8lBtONdxxK5bwCm2H9UYNjzGEx9iIrLiwZssYFQMq-nbrb1fl4-YMX_jD5VI5BJ8fo25Nnw5SobIbXcG-DlTtmSvT0_Sa7QEvMon0txFLWGIgvislbPBbPA5QNjonBH-zgi45pEXqZMXUGpO7B6Fv8qCIVJyMg5ggb24o_FDnPcE-xclnYGpoRvlVOOieOZx55OCvrwR8k-rGu2QgzGaJ" alt="The Design of Everyday Things" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">The Design of Everyday Things</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Don Norman</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0 group">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZHx96z8KeGqkWVIUiWfBPFCeJBqXn20ri3t7wF3cjnUS6yRvYIUKMUjYoaxVf9_srZc9KzBiLJxRFsIVh8z6SObs1argSuoMNE9NJ5ecSyaDdrlegsLtuSe3Jb1bcww5X6hJk5SaoZoMaN4q9H1caTHgYQQ4NiYDc5FQS11KBFo3s4avNX9_2qZ09l7HXy5f-W6jrHGA_hyCmr7US9BdZUPd_8VZamKmWIcu00G90-M32w286o2_3KMv" alt="The Paper Palace" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">The Paper Palace</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Miranda Cowley</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0 group">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA5hE_wIbvHN_RCnxUQJTHXUkp6yZQRL_bbhZVonTbly4UV1FnN61JD3D3Z3_xCGcdds6C7z06XHzlkiJlLZJnZP98nwPN6n55eZ5TNMeQGMBgShOosMGnfUgdnXhxa4LN7ea2dZUy4uxmujrlrxvw8P3prwBDItKWbbxxlJSoKFcKnEagcpTOtUcpUdLC6WL2z3lKG1n2GmgudWOESBMBPFKSq8rNbl-ekYTY6Ns5o-if0VyywH86n7g0" alt="The Quiet Craft" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">The Quiet Craft</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Clara Vance</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0 group">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDbKXUm3c4IwoVJ-1s3VkSJ0VyJfRwKZrldhQqcasEOQw_lAryLxOxyKCMh1gz_EAoqqOB15xIoXnnT4DpVP3v6GCXrk4FYxrU3SMYgtXUF4WSxumsD3REXtlaL6zPV1QaROqBSsGJh3vkWYHlmQjL_2k4NPNPDCTnVMj5HSYoO2OAdwmzv3vNJyukbOB9ymnpgeZf1G8w3l5O-Z099LGIyHC7dqEl3lf67zpCabRXcjh93uLNVt3XGWxPXN7zv" alt="Celestial Atlas" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Celestial Atlas</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Andreas Cellarius</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category Shelf: Literature & Fiction -->
+      <section class="space-y-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-background" data-design-text-token="title-md">Literature &amp; Fiction</h2>
+            <span class="font-label text-label-sm text-light-outline tabular-nums" data-design-text-token="label-sm">18 books</span>
+          </div>
+          <a href="../library-mobile/LibraryMobile.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">View All</a>
+        </div>
+        <div class="flex items-start gap-gutter-lg overflow-x-auto no-scrollbar pb-2 -mx-page-margin px-page-margin">
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZkjV8V6IF-WHfCtD1I5SggCicTh0zct16H7LetMzu2SKILO4ALnRcU6Jpybrz5RrPLua-QYO6dlBa11y7ooj0ICuV2xO6Tc801FiPVL7rMH-Yb6RIgAosre5olyknf_QC1ZUvwX_lNY14hmaG3Jk1-Vo50Zxje2XBch9aG5grFgJLy7VsNRsBdw7E5QGTQd5RfjwOKcJj6fN5dX1l__rBQCpPLKlRPhYJWpU4DnP7qn3btIrPya6j2-sr" alt="The Glass Garden" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">The Glass Garden</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Elena Rostova</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZHx96z8KeGqkWVIUiWfBPFCeJBqXn20ri3t7wF3cjnUS6yRvYIUKMUjYoaxVf9_srZc9KzBiLJxRFsIVh8z6SObs1argSuoMNE9NJ5ecSyaDdrlegsLtuSe3Jb1bcww5X6hJk5SaoZoMaN4q9H1caTHgYQQ4NiYDc5FQS11KBFo3s4avNX9_2qZ09l7HXy5f-W6jrHGA_hyCmr7US9BdZUPd_8VZamKmWIcu00G90-M32w286o2_3KMv" alt="Tidal Letters" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Tidal Letters</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Julian Barnes</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDp-EorHR6N5sbF2yIIkglGhPycFZ0Tkd_9WxWcv2rJ2Y5NLoI34-kqdmxFeQPlB4rV-tFcgFc1sBVj0_1OgndBJ-oaFezm4pd12wGexErRae4_vYfnDr6AhgM8xnK7e8nMy0NWAPE4MlQj5yEraLqkqKC_aHA3V44ONHVc00n2F_9wGwfZsGTrXF31C7Vs-PJTq0QGm_wAa3TeELG1tyjNjcUvpjKzrY4LL4Lziw5ZxiU1G9IQ3IA7vMm-kQ" alt="Winter in Siena" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Winter in Siena</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Hisham Matar</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category Shelf: Science & Discovery -->
+      <section class="space-y-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-background" data-design-text-token="title-md">Science &amp; Discovery</h2>
+            <span class="font-label text-label-sm text-light-outline tabular-nums" data-design-text-token="label-sm">9 books</span>
+          </div>
+          <a href="../library-mobile/LibraryMobile.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">View All</a>
+        </div>
+        <div class="flex items-start gap-gutter-lg overflow-x-auto no-scrollbar pb-2 -mx-page-margin px-page-margin">
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDbKXUm3c4IwoVJ-1s3VkSJ0VyJfRwKZrldhQqcasEOQw_lAryLxOxyKCMh1gz_EAoqqOB15xIoXnnT4DpVP3v6GCXrk4FYxrU3SMYgtXUF4WSxumsD3REXtlaL6zPV1QaROqBSsGJh3vkWYHlmQjL_2k4NPNPDCTnVMj5HSYoO2OAdwmzv3vNJyukbOB9ymnpgeZf1G8w3l5O-Z099LGIyHC7dqEl3lf67zpCabRXcjh93uLNVt3XGWxPXN7zv" alt="Harmonia Macrocosmica" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Harmonia Macrocosmica</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">C. Sagan</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2JLh_kbsd4pwRu28mzP0obJqaiGnkkYTeYWiiixOd75ahbp-i0rTl75DGuPB-9XRCLvq8jKh_XsNVK2U-QThTc8NkDIEeodZE1LAvPZHv_N_dMcP2PSsUN3ipBVBb7oT1r32tD1PL2VSOkAGId70imadpC11u8ov_AkAJisn9MR5lkxKRNe4GDQiZKmwkjmviPU3yRP3AU0vaaBtEqvJIVBdKh7Od5rSFJAVTQLTHN4yTubg0mKelR1wVe-Xn" alt="The Architecture of Mind" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">The Architecture of Mind</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Oliver Sacks</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_6jqkYP7Y4EcwYziuaGXtIWY2PJxJkXE4fEcyIe9K_3Y4fApl5sl5ZYdXH5CsqbqAUHrWlx5Qi6oZp0h4PSZWfTb6pLllvc5SCUaFYd3IGx4QyNcL8PqGbaT0fwC0BbBWfIbsYgWMRtlYxf15XfILaU7C2Wc5T9S_MiAFbGD6__vt1MaU8hUbPrv3MedlBh7HyUQCeee8t25bm33Ghlx5PkiiokPwVTXVnUpcvbI2cTL5FXcIuz6zsYQ" alt="Ferns &amp; Flora" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Ferns &amp; Flora</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Anna Atkins</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category Shelf: Art & Design -->
+      <section class="space-y-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-background" data-design-text-token="title-md">Art &amp; Design</h2>
+            <span class="font-label text-label-sm text-light-outline tabular-nums" data-design-text-token="label-sm">16 books</span>
+          </div>
+          <a href="../library-mobile/LibraryMobile.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">View All</a>
+        </div>
+        <div class="flex items-start gap-gutter-lg overflow-x-auto no-scrollbar pb-2 -mx-page-margin px-page-margin">
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5z-6iG0tWngtfANNPo3ueVKKETns9MFdS3uTOOJXuEo_ipb8ze_EuZ1T36wRV_FLPSjf4TLVNy36zsOFwHxEHG5ar-EczChx1dR4s7Xg45Dav_wljggHbIGJRuLiQGJ3TnUzxkBwgbrqwM9kjGLn_XHTRRFCy_y39aclAWt1qjhJXFSoSa2kFEbf134zX6iAcJTKyc9tF2I7FXfB7zn1g4NUBH6os2KHp_rpQmRJT1SdBwcJo" alt="Bauhaus Principles" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Bauhaus Principles</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Walter Gropius</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDYKPyADtSimzMqZe4TMNyT3KFo9VqT_nCuT8POL5le7bdC_ngs53N_Qri3_XIsE0dMriZFlKzikRc58Vf-mJ2OizJ2Am-mRQQ1B0gnRqgm15C7C8Wd8Xzlc34l8QTBUJBdNqRskDtwd5ZHbALm4StUp_SdvHR4UnLw5XfbhlVFnolZhcihMk37zRqWD12CWfVXruXMHuRIIcSXNGy5XCWOjTF4b6wKlMgtrJy-7LsN9VMhVFQNXAeP3gk" alt="Less, But Better" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Less, But Better</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Dieter Rams</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoIrUgXegtFo_SUXUzPmv5s7f8tZ_CyRfHc6CIrI-8lBtONdxxK5bwCm2H9UYNjzGEx9iIrLiwZssYFQMq-nbrb1fl4-YMX_jD5VI5BJ8fo25Nnw5SobIbXcG-DlTtmSvT0_Sa7QEvMon0txFLWGIgvislbPBbPA5QNjonBH-zgi45pEXqZMXUGpO7B6Fv8qCIVJyMg5ggb24o_FDnPcE-xclnYGpoRvlVOOieOZx55OCvrwR8k-rGu2QgzGaJ" alt="The Design of Everyday Things" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Everyday Things</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Don Norman</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category Shelf: History & Philosophy -->
+      <section class="space-y-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-background" data-design-text-token="title-md">History &amp; Philosophy</h2>
+            <span class="font-label text-label-sm text-light-outline tabular-nums" data-design-text-token="label-sm">11 books</span>
+          </div>
+          <a href="../library-mobile/LibraryMobile.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">View All</a>
+        </div>
+        <div class="flex items-start gap-gutter-lg overflow-x-auto no-scrollbar pb-2 -mx-page-margin px-page-margin">
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDp-EorHR6N5sbF2yIIkglGhPycFZ0Tkd_9WxWcv2rJ2Y5NLoI34-kqdmxFeQPlB4rV-tFcgFc1sBVj0_1OgndBJ-oaFezm4pd12wGexErRae4_vYfnDr6AhgM8xnK7e8nMy0NWAPE4MlQj5yEraLqkqKC_aHA3V44ONHVc00n2F_9wGwfZsGTrXF31C7Vs-PJTq0QGm_wAa3TeELG1tyjNjcUvpjKzrY4LL4Lziw5ZxiU1G9IQ3IA7vMm-kQ" alt="Letters from a Stoic" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Letters from a Stoic</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Seneca</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA5hE_wIbvHN_RCnxUQJTHXUkp6yZQRL_bbhZVonTbly4UV1FnN61JD3D3Z3_xCGcdds6C7z06XHzlkiJlLZJnZP98nwPN6n55eZ5TNMeQGMBgShOosMGnfUgdnXhxa4LN7ea2dZUy4uxmujrlrxvw8P3prwBDItKWbbxxlJSoKFcKnEagcpTOtUcpUdLC6WL2z3lKG1n2GmgudWOESBMBPFKSq8rNbl-ekYTY6Ns5o-if0VyywH86n7g0" alt="Essays on Solitude" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Essays on Solitude</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Montaigne</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2JLh_kbsd4pwRu28mzP0obJqaiGnkkYTeYWiiixOd75ahbp-i0rTl75DGuPB-9XRCLvq8jKh_XsNVK2U-QThTc8NkDIEeodZE1LAvPZHv_N_dMcP2PSsUN3ipBVBb7oT1r32tD1PL2VSOkAGId70imadpC11u8ov_AkAJisn9MR5lkxKRNe4GDQiZKmwkjmviPU3yRP3AU0vaaBtEqvJIVBdKh7Od5rSFJAVTQLTHN4yTubg0mKelR1wVe-Xn" alt="The Art of Memory" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">The Art of Memory</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Frances Yates</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category Shelf: Nature & Botany -->
+      <section class="space-y-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-background" data-design-text-token="title-md">Nature &amp; Botany</h2>
+            <span class="font-label text-label-sm text-light-outline tabular-nums" data-design-text-token="label-sm">7 books</span>
+          </div>
+          <a href="../library-mobile/LibraryMobile.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">View All</a>
+        </div>
+        <div class="flex items-start gap-gutter-lg overflow-x-auto no-scrollbar pb-2 -mx-page-margin px-page-margin">
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_6jqkYP7Y4EcwYziuaGXtIWY2PJxJkXE4fEcyIe9K_3Y4fApl5sl5ZYdXH5CsqbqAUHrWlx5Qi6oZp0h4PSZWfTb6pLllvc5SCUaFYd3IGx4QyNcL8PqGbaT0fwC0BbBWfIbsYgWMRtlYxf15XfILaU7C2Wc5T9S_MiAFbGD6__vt1MaU8hUbPrv3MedlBh7HyUQCeee8t25bm33Ghlx5PkiiokPwVTXVnUpcvbI2cTL5FXcIuz6zsYQ" alt="The Botanical Herbarium" class="w-full h-full object-cover">
+            </div>
+            <p class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Botanical Herbarium</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Marianne North</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZHx96z8KeGqkWVIUiWfBPFCeJBqXn20ri3t7wF3cjnUS6yRvYIUKMUjYoaxVf9_srZc9KzBiLJxRFsIVh8z6SObs1argSuoMNE9NJ5ecSyaDdrlegsLtuSe3Jb1bcww5X6hJk5SaoZoMaN4q9H1caTHgYQQ4NiYDc5FQS11KBFo3s4avNX9_2qZ09l7HXy5f-W6jrHGA_hyCmr7US9BdZUPd_8VZamKmWIcu00G90-M32w286o2_3KMv" alt="Braiding Sweetgrass" class="w-full h-full object-cover">
+            </div>
+            <h3 class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Coastal Flora</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">R. Kimmerer</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Category Shelf: Your Recently Viewed Books -->
+      <section class="space-y-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <h2 class="font-title text-title-md text-light-on-background" data-design-text-token="title-md">Your Recently Viewed Books</h2>
+          <a href="../library-mobile/LibraryMobile.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">View All</a>
+        </div>
+        <div class="flex items-start gap-gutter-lg overflow-x-auto no-scrollbar pb-2 -mx-page-margin px-page-margin">
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5z-6iG0tWngtfANNPo3ueVKKETns9MFdS3uTOOJXuEo_ipb8ze_EuZ1T36wRV_FLPSjf4TLVNy36zsOFwHxEHG5ar-EczChx1dR4s7Xg45Dav_wljggHbIGJRuLiQGJ3TnUzxkBwgbrqwM9kjGLn_XHTRRFCy_y39aclAWt1qjhJXFSoSa2kFEbf134zX6iAcJTKyc9tF2I7FXfB7zn1g4NUBH6os2KHp_rpQmRJT1SdBwcJo" alt="Bauhaus Principles" class="w-full h-full object-cover">
+            </div>
+            <h3 class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">Bauhaus Principles</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Walter Gropius</p>
+          </a>
+          <a href="../book-details-mobile/BookDetailsMobile.html" class="w-28 shrink-0">
+            <div class="aspect-[2/3] rounded-cover overflow-hidden shadow-md mb-2 bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZkjV8V6IF-WHfCtD1I5SggCicTh0zct16H7LetMzu2SKILO4ALnRcU6Jpybrz5RrPLua-QYO6dlBa11y7ooj0ICuV2xO6Tc801FiPVL7rMH-Yb6RIgAosre5olyknf_QC1ZUvwX_lNY14hmaG3Jk1-Vo50Zxje2XBch9aG5grFgJLy7VsNRsBdw7E5QGTQd5RfjwOKcJj6fN5dX1l__rBQCpPLKlRPhYJWpU4DnP7qn3btIrPya6j2-sr" alt="The Glass Garden" class="w-full h-full object-cover">
+            </div>
+            <h3 class="font-title text-title-sm text-light-on-background leading-snug" data-design-text-token="title-sm">The Glass Garden</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Elena Rostova</p>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-light-background/95 border-t border-light-outline-variant px-gutter-sm py-2">
+      <ul class="grid grid-cols-5 items-center text-center">
+        <li>
+          <a href="HomeMobile.html" aria-current="page" class="flex flex-col items-center gap-0.5 py-1 text-light-primary">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="HomeMobile.html#discovery-tabs" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Discover</span>
+          </a>
+        </li>
+        <li>
+          <a href="../library-mobile/LibraryMobile.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shelves</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">My Bookshelf</span>
+          </a>
+        </li>
+        <li>
+          <a href="../library-mobile/LibraryMobile.html#favorites" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">favorite</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Favorites</span>
+          </a>
+        </li>
+        <li>
+          <a href="../onboarding-auth-mobile/OnboardingAuthMobile.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach((b) => {
+          b.setAttribute('aria-selected', 'false');
+          b.classList.remove('bg-light-primary', 'text-light-on-primary');
+          b.classList.add('bg-light-surface-container', 'text-light-on-surface-variant');
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.classList.remove('bg-light-surface-container', 'text-light-on-surface-variant');
+        btn.classList.add('bg-light-primary', 'text-light-on-primary');
+      });
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,85 @@
+:root {
+  --color-background: #ffffff;
+  --color-surface: #faf9f7;
+  --color-surface-container: #f3f3f3;
+  --color-surface-container-high: #eae8e4;
+  --color-ink: #171717;
+  --color-ink-secondary: #595959;
+  --color-ink-muted: #6e6e6e;
+  --color-outline: #6e6e6e;
+  --color-outline-variant: #e6e4e0;
+
+  --color-accent-rose: #b83b5e;
+  --color-editorial-ochre: #f3d24f;
+  --color-editorial-umber: #633d26;
+  --color-soft-peach: #fbe5d6;
+  --color-dusty-blue: #d8e4f0;
+  --color-pale-sage: #dfe9e1;
+  --color-muted-pink: #f4dde4;
+  --color-light-lavender: #e7e1f3;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-headline: 'Cormorant Garamond', Georgia, serif;
+  --font-title: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-label: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-reading: 'Lora', Georgia, serif;
+  --font-mono: 'Courier Prime', ui-monospace, monospace;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-headline {
+  font-family: var(--font-headline);
+}
+
+.font-title {
+  font-family: var(--font-title);
+}
+
+.font-label {
+  font-family: var(--font-label);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-reading {
+  font-family: var(--font-reading);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Editorial light scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #faf9f7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3cd;
+  border-radius: 9999px;
+  border: 2px solid #faf9f7;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6e6e6e;
+}

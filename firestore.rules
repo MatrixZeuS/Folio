@@ -1,0 +1,205 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'crestId',
+          'totalPagesRead', 'booksCompleted', 'environment',
+          'soundEnabled', 'defaultZoom', 'pageTurnPhysics',
+          'dateJoined', 'lastActiveAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'crestId',
+          'totalPagesRead', 'booksCompleted', 'environment',
+          'soundEnabled', 'defaultZoom', 'pageTurnPhysics',
+          'dateJoined', 'lastActiveAt', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() <= 200
+        && data.crestId in ['owl', 'astrolabe', 'quill', 'botanical', 'horology', 'raven']
+        && data.totalPagesRead is number && data.totalPagesRead >= 0 && data.totalPagesRead <= 10000000
+        && data.booksCompleted is number && data.booksCompleted >= 0 && data.booksCompleted <= 100000
+        && data.environment in ['candlelit', 'conservatory', 'midnight']
+        && data.soundEnabled is bool
+        && data.defaultZoom is number && data.defaultZoom >= 1.0 && data.defaultZoom <= 2.0
+        && data.pageTurnPhysics is bool
+        && data.dateJoined is string && data.dateJoined.size() >= 1 && data.dateJoined.size() <= 40
+        && data.lastActiveAt is string && data.lastActiveAt.size() >= 1 && data.lastActiveAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserBook(data, userId, bookId) {
+      return data.keys().hasAll([
+          'bookId', 'ownerId', 'title', 'author', 'sourceType',
+          'coverColor', 'totalPages', 'currentPage', 'highestPageReached',
+          'favorite', 'completed', 'dateAdded', 'lastOpened', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'bookId', 'ownerId', 'title', 'author', 'description',
+          'publicationYear', 'genre', 'sourceType', 'coverColor',
+          'coverImage', 'totalPages', 'currentPage', 'highestPageReached',
+          'favorite', 'completed', 'dateAdded', 'lastOpened',
+          'storagePath', 'downloadUrl', 'fileName', 'fileSize',
+          'createdAt', 'updatedAt'
+        ])
+        && data.bookId is string && data.bookId == bookId && isValidId(data.bookId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 150
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+        && (!('publicationYear' in data) || (data.publicationYear is string && data.publicationYear.size() <= 20))
+        && (!('genre' in data) || (data.genre is string && data.genre.size() <= 80))
+        && data.sourceType in ['curated', 'pdf']
+        && data.coverColor in ['navy', 'forest', 'oxblood', 'espresso']
+        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 250000))
+        && data.totalPages is number && data.totalPages >= 1 && data.totalPages <= 10000
+        && data.currentPage is number && data.currentPage >= 0 && data.currentPage <= data.totalPages
+        && data.highestPageReached is number && data.highestPageReached >= 0 && data.highestPageReached <= data.totalPages
+        && data.favorite is bool
+        && data.completed is bool
+        && data.dateAdded is string && data.dateAdded.size() >= 1 && data.dateAdded.size() <= 40
+        && data.lastOpened is string && data.lastOpened.size() <= 40
+        && (!('storagePath' in data) || (data.storagePath is string && data.storagePath.size() <= 500))
+        && (!('downloadUrl' in data) || (data.downloadUrl is string && data.downloadUrl.size() <= 2000))
+        && (!('fileName' in data) || (data.fileName is string && data.fileName.size() <= 255))
+        && (!('fileSize' in data) || (data.fileSize is number && data.fileSize >= 0 && data.fileSize <= 104857600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data, userId, bookmarkId) {
+      return data.keys().hasAll(['bookmarkId', 'ownerId', 'bookId', 'pageNumber', 'createdAt'])
+        && data.keys().hasOnly(['bookmarkId', 'ownerId', 'bookId', 'pageNumber', 'label', 'createdAt'])
+        && data.bookmarkId is string && data.bookmarkId == bookmarkId && isValidId(data.bookmarkId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.bookId is string && isValidId(data.bookId)
+        && data.pageNumber is number && data.pageNumber >= 1 && data.pageNumber <= 10000
+        && (!('label' in data) || (data.label is string && data.label.size() <= 160))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReadingHistory(data, userId, historyId) {
+      return data.keys().hasAll([
+          'historyId', 'ownerId', 'bookId', 'bookTitle',
+          'pageNumber', 'pagesRead', 'totalPages', 'timestamp'
+        ])
+        && data.keys().hasOnly([
+          'historyId', 'ownerId', 'bookId', 'bookTitle',
+          'pageNumber', 'pagesRead', 'totalPages', 'timestamp'
+        ])
+        && data.historyId is string && data.historyId == historyId && isValidId(data.historyId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.bookId is string && isValidId(data.bookId)
+        && data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 200
+        && data.pageNumber is number && data.pageNumber >= 0 && data.pageNumber <= 10000
+        && data.pagesRead is number && data.pagesRead >= 0 && data.pagesRead <= 10000
+        && data.totalPages is number && data.totalPages >= 1 && data.totalPages <= 10000
+        && data.timestamp is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().dateJoined == existing().dateJoined
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'crestId', 'updatedAt', 'lastActiveAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['environment', 'soundEnabled', 'defaultZoom', 'pageTurnPhysics', 'updatedAt', 'lastActiveAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['totalPagesRead', 'booksCompleted', 'lastActiveAt', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      match /books/{bookId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(bookId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserBook(incoming(), userId, bookId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookId)
+          && isValidUserBook(incoming(), userId, bookId)
+          && incoming().bookId == existing().bookId
+          && incoming().ownerId == existing().ownerId
+          && incoming().sourceType == existing().sourceType
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['currentPage', 'highestPageReached', 'completed', 'lastOpened', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'author', 'description', 'coverColor', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['storagePath', 'downloadUrl', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bookId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidBookmark(incoming(), userId, bookmarkId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+      }
+
+      match /readingHistory/{historyId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(historyId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(historyId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidReadingHistory(incoming(), userId, historyId)
+          && incoming().timestamp == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(historyId);
+      }
+    }
+  }
+}

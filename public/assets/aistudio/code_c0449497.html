@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Candlelit Reading Desk — The Antiquarian Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mahogany': '#1c120c',
+        'espresso': '#2b1b12',
+        'parchment': '#f2e6d0',
+        'parchment-aged': '#e3d0ae',
+        'brass': '#c59b4b',
+        'brass-aged': '#8c6628',
+        'sepia': '#3b2a1e',
+        'crimson': '#8a2822',
+        'primary': '#8a2822',
+        'on-primary': '#f2e6d0',
+        'secondary': '#c59b4b',
+        'on-secondary': '#1c120c',
+        'surface': '#1c120c',
+        'on-surface': '#f2e6d0',
+        'surface-container': '#2b1b12',
+        'on-surface-container': '#e3d0ae',
+        'surface-parchment': '#f2e6d0',
+        'on-surface-parchment': '#3b2a1e',
+        'surface-parchment-warm': '#e3d0ae',
+        'on-surface-parchment-warm': '#3b2a1e',
+        'outline': '#8c6628',
+        'outline-variant': '#52443c',
+        'muted': '#baa79e',
+        'sepia-muted': '#665E4C',
+        'aged-leather': '#3A2519',
+        'antique-gold': '#D6B46A',
+        'warm-linen': '#E8DEC8',
+        'ink-black': '#211810',
+        'oxblood': '#6B252B',
+        'forest-green': '#304C3A',
+        'navy': '#1B2838',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Crimson Text"', 'sans-serif'],
+        'label': ['"Cormorant Garamond"', 'sans-serif'],
+        'mono': ['"Courier Prime"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.6px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'clasp-toggle': '220ms',
+        'folio-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'clasp-toggle': '0ms',
+        'folio-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'clasp-toggle': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'folio-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&amp;family=Courier+Prime:wght@400;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .candle-glow {
+      background: radial-gradient(circle at 50% 45%, rgba(197, 155, 75, 0.24) 0%, rgba(140, 102, 40, 0.12) 38%, rgba(28, 18, 12, 0.78) 72%, rgba(10, 5, 2, 0.96) 100%);
+    }
+    .candle-glow-dim {
+      background: radial-gradient(circle at 50% 45%, rgba(197, 155, 75, 0.1) 0%, rgba(28, 18, 12, 0.72) 55%, rgba(8, 4, 2, 0.98) 100%);
+    }
+    .tome-casing {
+      box-shadow: 0 30px 70px rgba(4, 2, 1, 0.9), inset 0 1px 0 rgba(197, 155, 75, 0.3);
+    }
+    .page-left-gutter {
+      background: linear-gradient(90deg, rgba(227, 208, 174, 0.5) 0%, rgba(242, 230, 208, 0) 8%, rgba(242, 230, 208, 0) 88%, rgba(59, 42, 30, 0.18) 100%);
+    }
+    .page-right-gutter {
+      background: linear-gradient(90deg, rgba(59, 42, 30, 0.22) 0%, rgba(242, 230, 208, 0) 12%, rgba(242, 230, 208, 0) 92%, rgba(227, 208, 174, 0.5) 100%);
+    }
+    .ruler-track {
+      background-image: repeating-linear-gradient(90deg, rgba(197, 155, 75, 0.65) 0px, rgba(197, 155, 75, 0.65) 1px, transparent 1px, transparent 10px);
+    }
+    .ribbon-bookmark {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <main class="min-h-[1024px] w-full relative flex flex-col items-center justify-between px-page-margin py-gutter-xl overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Radial Candlelight Glow -->
+    <div id="candle-aura" class="fixed inset-0 candle-glow pointer-events-none transition-opacity duration-folio-enter" aria-hidden="true"></div>
+
+    <!-- Top Subtle Book Metadata Strip -->
+    <header class="relative z-10 w-full max-w-5xl flex items-center justify-between text-muted">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-lg text-brass" aria-hidden="true">menu_book</span>
+        <span data-design-text-token="title-lg" class="font-title text-title-lg italic text-parchment">De Materia Medica</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-brass hidden sm:inline">· MS-1842-IV</span>
+      </div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">Candlelit Study · Desk III</span>
+    </header>
+
+    <!-- Open Two-Page Vintage Tome -->
+    <section aria-label="Open Two-Page Tome" class="relative z-10 w-full max-w-5xl my-gutter-lg">
+      <!-- Leather Book Binding Backing -->
+      <div class="relative rounded-lg bg-surface-container border border-outline p-gutter-sm sm:p-gutter-md tome-casing ring-1 ring-brass/15">
+
+        <!-- Brass Corner Hardware -->
+        <span class="absolute top-2 left-2 w-4 h-4 border-t border-l border-brass/80 pointer-events-none" aria-hidden="true"></span>
+        <span class="absolute top-2 right-2 w-4 h-4 border-t border-r border-brass/80 pointer-events-none" aria-hidden="true"></span>
+        <span class="absolute bottom-2 left-2 w-4 h-4 border-b border-l border-brass/80 pointer-events-none" aria-hidden="true"></span>
+        <span class="absolute bottom-2 right-2 w-4 h-4 border-b border-r border-brass/80 pointer-events-none" aria-hidden="true"></span>
+
+        <!-- Crimson Silk Ribbon Bookmark peeking from top edge -->
+        <div class="absolute -top-4 right-40 w-7 h-20 bg-primary border-x border-brass-aged/60 shadow-lg ribbon-bookmark z-20 pointer-events-none" aria-hidden="true"></div>
+
+        <!-- Two-Page Spread Grid -->
+        <div id="book-spread" class="grid grid-cols-1 lg:grid-cols-2 rounded-md overflow-hidden border border-brass-aged/80">
+
+          <!-- LEFT PAGE (Folio XII) -->
+          <article class="relative bg-surface-parchment text-on-surface-parchment p-gutter-xl page-left-gutter border-b lg:border-b-0 lg:border-r border-brass-aged flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-sepia-muted/30 pb-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia-muted uppercase tracking-widest">Liber Quartus</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia-muted tabular-nums">Fol. XII</span>
+              </div>
+
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md italic text-sepia text-center">
+                Caput IV · De Belladonna &amp; Digitalis
+              </h2>
+
+              <!-- Copperplate Botanical Engraving -->
+              <figure class="my-gutter-xs p-gutter-sm bg-surface-parchment-warm border border-brass-aged/60 rounded-DEFAULT">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkUKLihcKhxKLHq90CsUs3gAx6lmHdOT0XVT0u-maaKsQSdVmUhYPvBYmldLTcDIsJs0e8hsYfMqN_nvPXwnICvoOzxy-x9qtohWJ0ATKLZ72-85uZqK3-fMifyQW47LrngCgkOay-pq7Pa7rhsE9aB99L3jmD0VdE16kWV6mqLf42EA9dVlprb1X70iU9rOxI5gYCyO9ZTEgB3u3ncAUn9-CuARAMyh18uhdQ5BmiJHYH7GN8PKhhf1Fr4tDak9ytcJE" alt="19th-century copperplate botanical engraving of Atropa belladonna and Digitalis purpurea" class="w-full h-56 object-cover rounded-sm">
+                <figcaption data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia text-center mt-gutter-xs">
+                  FIG. IV · ATROPA BELLADONNA &amp; ROOT SYSTEM
+                </figcaption>
+              </figure>
+
+              <p id="left-page-copy" data-design-text-token="body-lg" class="font-body text-body-lg text-sepia text-pretty">
+                Gathered beneath the waning moon of late August, the bruised leaves of <em class="italic">Solanum lethale</em> yield a dark, astringent distillate. The apothecary must weigh each drachm upon brass scales before infusing the spirit.
+              </p>
+            </div>
+
+            <footer class="pt-gutter-sm border-t border-sepia-muted/20 flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia-muted">Archival Plate IV</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia tabular-nums">XII</span>
+            </footer>
+          </article>
+
+          <!-- RIGHT PAGE (Folio XIII) -->
+          <article class="relative bg-surface-parchment text-on-surface-parchment p-gutter-xl page-right-gutter flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-sepia-muted/30 pb-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia-muted uppercase tracking-widest">De Materia Medica</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia-muted tabular-nums">Fol. XIII</span>
+              </div>
+
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-sepia text-pretty">
+                When steeped in rectified spirits for fourteen nights within a stoppered flint-glass phial, the tincture turns the hue of aged amber. Three drops administered in warm spring water calm the erratic pulse and restore quietude to the fevered humours.
+              </p>
+
+              <!-- Archival Marginalia / Recipe Plaque -->
+              <aside class="p-gutter-md rounded-DEFAULT bg-surface-parchment-warm border-l-2 border-primary flex flex-col gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary uppercase tracking-wider">Keeper’s Marginalia · 1842</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md italic text-sepia text-pretty">
+                  “Store exclusively in cobalt or amber glass away from direct hearthlight; seal the cork with crimson wax after every measure.”
+                </p>
+              </aside>
+
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-sepia text-pretty">
+                Of <em class="italic">Digitalis purpurea</em>, the dried foxglove leaf is harvested in its second summer, stripped of the coarse midrib, and powdered in a warmed Wedgwood mortar until fine as sifted ash.
+              </p>
+            </div>
+
+            <footer class="pt-gutter-sm border-t border-sepia-muted/20 flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia tabular-nums">XIII</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sepia-muted">Guild of Apothecaries</span>
+            </footer>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Tarnished Brass-and-Leather Control Bar -->
+    <nav aria-label="Reading Desk Controls" class="relative z-20 w-full max-w-4xl rounded-full bg-surface-container/95 border border-outline px-gutter-lg py-gutter-sm shadow-2xl ring-1 ring-brass/15 flex flex-wrap items-center justify-between gap-gutter-md">
+
+      <!-- Return to Shelf -->
+      <a href="../mahogany-bookshelf/MahoganyBookshelf.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface text-on-surface-container border border-outline/80 hover:border-brass hover:text-parchment transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-label-lg text-brass" aria-hidden="true">shelves</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Return to Shelf</span>
+      </a>
+
+      <!-- Ornate Arrow Buttons + Vintage Ruler Scrubber + Folio Counter -->
+      <div class="flex items-center gap-gutter-md flex-1 justify-center min-w-64">
+        <button id="prev-folio-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Previous Folio" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface text-brass border border-outline hover:text-parchment hover:border-brass transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
+        </button>
+
+        <div class="flex flex-col items-center gap-gutter-xs flex-1 max-w-xs">
+          <span id="folio-counter" data-design-text-token="mono-md" class="font-mono text-mono-md text-brass tabular-nums">
+            Folio XII of CXXIV
+          </span>
+          <!-- Vintage Ruler-Style Page Scrubber -->
+          <div class="w-full flex items-center">
+            <input id="folio-scrubber" type="range" min="1" max="124" value="12" aria-label="Folio ruler scrubber" class="w-full h-2 rounded-sm ruler-track bg-surface border border-outline-variant accent-primary cursor-pointer">
+          </div>
+        </div>
+
+        <button id="next-folio-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Next Folio" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface text-brass border border-outline hover:text-parchment hover:border-brass transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+
+      <!-- Magnifying Glass Zoom, Candle-Dimmer, Audio Crackle -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="zoom-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle Magnifying Glass Zoom" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface text-brass border border-outline hover:text-parchment hover:border-brass transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">zoom_in</span>
+        </button>
+
+        <button id="candle-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle Candle Dimmer" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface text-brass border border-outline hover:text-parchment hover:border-brass transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">candle</span>
+        </button>
+
+        <button id="audio-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle Hearth Crackle Audio" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface text-muted border border-outline hover:text-brass hover:border-brass transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">volume_off</span>
+        </button>
+      </div>
+
+    </nav>
+  </main>
+
+  <script>
+    (function () {
+      function toRoman(num) {
+        var map = [[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+        var out = '';
+        for (var i = 0; i < map.length; i++) {
+          while (num >= map[i][0]) { out += map[i][1]; num -= map[i][0]; }
+        }
+        return out || 'I';
+      }
+
+      var scrubber = document.getElementById('folio-scrubber');
+      var counter = document.getElementById('folio-counter');
+      var prevBtn = document.getElementById('prev-folio-btn');
+      var nextBtn = document.getElementById('next-folio-btn');
+
+      function updateFolio(val) {
+        var clamped = Math.max(1, Math.min(124, val));
+        scrubber.value = clamped;
+        counter.textContent = 'Folio ' + toRoman(clamped) + ' of CXXIV';
+      }
+
+      scrubber.addEventListener('input', function () { updateFolio(parseInt(scrubber.value, 10)); });
+      prevBtn.addEventListener('click', function () { updateFolio(parseInt(scrubber.value, 10) - 2); });
+      nextBtn.addEventListener('click', function () { updateFolio(parseInt(scrubber.value, 10) + 2); });
+
+      var zoomBtn = document.getElementById('zoom-toggle-btn');
+      var spread = document.getElementById('book-spread');
+      zoomBtn.addEventListener('click', function () {
+        var pressed = zoomBtn.getAttribute('aria-pressed') === 'true';
+        zoomBtn.setAttribute('aria-pressed', String(!pressed));
+        spread.classList.toggle('scale-105', !pressed);
+      });
+
+      var candleBtn = document.getElementById('candle-toggle-btn');
+      var aura = document.getElementById('candle-aura');
+      candleBtn.addEventListener('click', function () {
+        var pressed = candleBtn.getAttribute('aria-pressed') === 'true';
+        candleBtn.setAttribute('aria-pressed', String(!pressed));
+        aura.classList.toggle('candle-glow', pressed);
+        aura.classList.toggle('candle-glow-dim', !pressed);
+      });
+
+      var audioBtn = document.getElementById('audio-toggle-btn');
+      audioBtn.addEventListener('click', function () {
+        var pressed = audioBtn.getAttribute('aria-pressed') === 'true';
+        audioBtn.setAttribute('aria-pressed', String(!pressed));
+        audioBtn.classList.toggle('text-brass', !pressed);
+        audioBtn.classList.toggle('text-muted', pressed);
+        audioBtn.querySelector('.material-symbols-outlined').textContent = !pressed ? 'volume_up' : 'volume_off';
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,136 @@
+import { CheckCircle2, Heart } from 'lucide-react';
+import type { BookRecord } from '../../types/book';
+import { toRoman } from '../../utils/libraryLogic';
+import { Modal } from '../common/Modal';
+import { BookCover } from './BookCover';
+
+interface BookDetailsModalProps {
+  book: BookRecord | null;
+  onClose: () => void;
+  onStartReading: (book: BookRecord) => void;
+  onToggleFavorite?: (bookId: string) => void;
+}
+
+function splitAccentTitle(title: string): { leading: string; accent: string } {
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 1) {
+    return { leading: '', accent: title };
+  }
+  const accent = words[words.length - 1];
+  const leading = words.slice(0, -1).join(' ');
+  return { leading, accent };
+}
+
+function buildHighlights(book: BookRecord): string[] {
+  const genreLabel = book.genre || (book.sourceType === 'pdf' ? 'Uploaded Manuscript' : 'Classic Folio');
+  const yearInfo = book.publicationYear ? `Edition dated ${book.publicationYear}` : 'Private archival binding';
+  const folioInfo =
+    book.highestPageReached > 0
+      ? `Currently at Folio ${toRoman(book.currentPage || 1)} of ${toRoman(book.totalPages)} (${book.totalPages} pages).`
+      : `${book.totalPages} total ${book.sourceType === 'pdf' ? 'rendered PDF pages' : 'illuminated folios'} ready for interactive reading.`;
+
+  return [
+    `${genreLabel} curated for focused, distraction-free reading.`,
+    `${yearInfo} by ${book.author}.`,
+    folioInfo,
+  ];
+}
+
+export function BookDetailsModal({
+  book,
+  onClose,
+  onStartReading,
+  onToggleFavorite,
+}: BookDetailsModalProps) {
+  if (!book) return null;
+
+  const { leading, accent } = splitAccentTitle(book.title);
+  const highlights = buildHighlights(book);
+
+  return (
+    <Modal
+      open={Boolean(book)}
+      onClose={onClose}
+      title="Book Details"
+      subtitle={`By ${book.author}`}
+      maxWidthClass="max-w-xl"
+    >
+      <div className="space-y-6">
+        <section className="flex items-start justify-between gap-5">
+          <div className="space-y-3 flex-1 min-w-0">
+            <h3 className="font-headline text-3xl sm:text-4xl font-semibold text-[#171717] leading-tight text-balance">
+              {leading ? `${leading} ` : ''}
+              <span className="text-[#B83B5E]">{accent}</span>
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-[#F4DDE4] text-[#3B1C26] px-3.5 py-1 font-label text-xs font-medium">
+                {book.genre || (book.sourceType === 'pdf' ? 'Personal PDF' : 'Curated Folio')}
+              </span>
+              {book.publicationYear && (
+                <span className="inline-flex items-center rounded-full bg-[#F3F3F3] text-[#595959] px-3 py-1 font-mono text-xs tabular-nums">
+                  {book.publicationYear}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="w-24 sm:w-32 shrink-0 -mt-1 rotate-3">
+            <BookCover book={book} className="aspect-[2/3] shadow-xl" />
+          </div>
+        </section>
+
+        <section className="space-y-1.5">
+          <h4 className="font-title text-base font-semibold text-[#171717]">
+            About This Book
+          </h4>
+          <p className="font-body text-sm text-[#595959] leading-relaxed text-pretty">
+            {book.description ||
+              'A bound digital edition prepared for interactive page-turning and personal bookmarking.'}
+          </p>
+        </section>
+
+        <section className="space-y-2.5">
+          <h4 className="font-title text-base font-semibold text-[#171717]">
+            Volume Highlights
+          </h4>
+          <ul className="space-y-2">
+            {highlights.map((item) => (
+              <li key={item} className="flex items-start gap-2.5">
+                <CheckCircle2
+                  className="w-4 h-4 text-[#B83B5E] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span className="font-body text-sm text-[#595959]">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <footer className="pt-2 flex flex-wrap items-center justify-center gap-3">
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(book.bookId)}
+              aria-pressed={book.favorite}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F3F3F3] text-[#171717] px-5 py-3 font-label text-sm font-medium hover:bg-[#EAE8E4] transition-colors cursor-pointer"
+            >
+              <Heart
+                className={`w-4 h-4 ${
+                  book.favorite ? 'text-[#B83B5E] fill-[#B83B5E]' : 'text-[#595959]'
+                }`}
+                aria-hidden="true"
+              />
+              <span>{book.favorite ? 'Favorited' : 'Favorite'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onStartReading(book)}
+            className="inline-flex items-center justify-center rounded-full bg-[#171717] text-[#FFFFFF] px-10 py-3 font-label text-sm font-medium shadow-md hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            Start Reading
+          </button>
+        </footer>
+      </div>
+    </Modal>
+  );
+}

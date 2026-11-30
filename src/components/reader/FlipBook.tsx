@@ -1,0 +1,470 @@
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import { PageFlip } from 'page-flip';
+import { CURATED_BOOK_CONTENT } from '../../data/sampleContent';
+import { resolvePdfBytesForBook } from '../../services/pdfService';
+import type { BookRecord } from '../../types/book';
+import { audioEngine } from '../../utils/audioEngine';
+import { generateCuratedPageDataUrl } from '../../utils/canvasBookGenerator';
+import {
+  computeLazyPageWindow,
+  computeReaderPageGeometry,
+} from '../../utils/libraryLogic';
+import { PdfDocumentRenderer } from '../../utils/pdfRenderer';
+import { LoadingState } from '../common/LoadingState';
+import {
+  createBackHardcoverElement,
+  createEndpaperElement,
+  createFrontHardcoverElement,
+  createInnerFolioSlot,
+  type PageDomSlot,
+} from './FlipPage';
+
+export interface FlipBookHandle {
+  flipNext: () => void;
+  flipPrev: () => void;
+  goToFolio: (folioNumber: number) => void;
+}
+
+interface FlipBookProps {
+  book: BookRecord;
+  ownerId: string;
+  initialFolio: number;
+  zoom: number;
+  singlePage: boolean;
+  paperTexture: boolean;
+  pageTurnPhysics: boolean;
+  onFlipIndexChange: (params: {
+    flipIndex: number;
+    folioNumber: number;
+    visiblePages: number[];
+    isFrontCover: boolean;
+    isBackCover: boolean;
+    orientation: 'portrait' | 'landscape';
+  }) => void;
+}
+
+export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipBook(
+  {
+    book,
+    ownerId,
+    initialFolio,
+    zoom,
+    singlePage,
+    paperTexture,
+    pageTurnPhysics,
+    onFlipIndexChange,
+  },
+  ref
+) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const pageFlipRef = useRef<PageFlip | null>(null);
+  const pdfRendererRef = useRef<PdfDocumentRenderer | null>(null);
+  const slotsRef = useRef<Map<number, PageDomSlot>>(new Map());
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+
+  const singlePageRef = useRef(singlePage);
+  singlePageRef.current = singlePage;
+
+  const paperTextureRef = useRef(paperTexture);
+  paperTextureRef.current = paperTexture;
+
+  const activeFolioRef = useRef(Math.max(1, initialFolio || 1));
+
+  const callbackRef = useRef(onFlipIndexChange);
+  callbackRef.current = onFlipIndexChange;
+
+  const [ready, setReady] = useState(false);
+  const [pdfLoadError, setPdfLoadError] = useState<string | null>(null);
+  const [effectiveTotalPages, setEffectiveTotalPages] = useState(book.totalPages);
+  const [reloadNonce, setReloadNonce] = useState(0);
+
+  // Reset active folio only when switching to a different book
+  useEffect(() => {
+    activeFolioRef.current = Math.max(1, initialFolio || 1);
+  }, [book.bookId, initialFolio]);
+
+  // Toggle Paper Texture visibility live without tearing down StPageFlip
+  useEffect(() => {
+    const displayValue = paperTexture ? 'block' : 'none';
+    for (const slot of slotsRef.current.values()) {
+      if (slot.textureOverlay) {
+        slot.textureOverlay.style.display = displayValue;
+      }
+    }
+    const wrapper = wrapperRef.current;
+    if (wrapper) {
+      wrapper
+        .querySelectorAll<HTMLElement>('[data-paper-texture="true"]')
+        .forEach((el) => {
+          el.style.display = displayValue;
+        });
+    }
+  }, [paperTexture]);
+
+  const renderPdfWindow = useCallback(
+    async (centerPage: number, totalPages: number) => {
+      const renderer = pdfRendererRef.current;
+      if (!renderer || totalPages <= 0) return;
+
+      const activeZoom = zoomRef.current;
+      const isSingle = singlePageRef.current;
+      const windowPages = computeLazyPageWindow(centerPage, totalPages, 3);
+
+      // Clear distant slot images outside ±8 window to bound DOM image memory
+      for (const [pNum, slot] of slotsRef.current.entries()) {
+        if (Math.abs(pNum - centerPage) > 8 && slot.img.src) {
+          slot.img.removeAttribute('src');
+          slot.img.style.opacity = '0';
+          slot.loader.style.display = 'flex';
+        }
+      }
+
+      for (const p of windowPages) {
+        const slot = slotsRef.current.get(p);
+        if (!slot) continue;
+        slot.errorBox.style.display = 'none';
+        try {
+          const url = await renderer.renderPageDataUrl(p, activeZoom, isSingle);
+          if (pdfRendererRef.current !== renderer) return;
+          if (slot.img.src !== url) {
+            slot.img.src = url;
+          }
+          slot.img.style.opacity = '1';
+          slot.loader.style.display = 'none';
+        } catch {
+          if (pdfRendererRef.current !== renderer) return;
+          slot.loader.style.display = 'none';
+          slot.errorBox.style.display = 'flex';
+        }
+      }
+    },
+    []
+  );
+
+  // Re-render visible PDF window if zoom increases to 1.5x for sharper text
+  useEffect(() => {
+    if (book.sourceType !== 'pdf' || !ready) return;
+    const pf = pageFlipRef.current;
+    if (!pf) return;
+    const idx = pf.getCurrentPageIndex();
+    const folio = Math.max(1, Math.min(effectiveTotalPages, idx));
+    void renderPdfWindow(folio, effectiveTotalPages);
+  }, [zoom, book.sourceType, ready, effectiveTotalPages, renderPdfWindow]);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
+    let disposed = false;
+    setReady(false);
+    setPdfLoadError(null);
+
+    const mountFlipBook = async () => {
+      // Clear any previous detached host nodes
+      wrapper.innerHTML = '';
+      slotsRef.current.clear();
+
+      let total = Math.max(1, book.totalPages);
+      let pdfRenderer: PdfDocumentRenderer | null = null;
+      let aspectRatio = 560 / 760;
+
+      if (book.sourceType === 'pdf') {
+        try {
+          const bytes = await resolvePdfBytesForBook(book, ownerId);
+          if (disposed) return;
+          pdfRenderer = new PdfDocumentRenderer();
+          const detectedCount = await pdfRenderer.loadFromBytes(bytes);
+          if (disposed) {
+            await pdfRenderer.destroy();
+            return;
+          }
+          total = Math.max(1, detectedCount);
+          aspectRatio = await pdfRenderer.getPageAspectRatio(1);
+          if (disposed) {
+            await pdfRenderer.destroy();
+            return;
+          }
+          pdfRendererRef.current = pdfRenderer;
+        } catch (err) {
+          if (!disposed) {
+            setPdfLoadError(
+              err instanceof Error
+                ? err.message
+                : 'Unable to open this PDF manuscript.'
+            );
+          }
+          return;
+        }
+      }
+
+      if (disposed) return;
+      setEffectiveTotalPages(total);
+
+      // Pre-render the initial visible PDF spread/folio before building slots and loading StPageFlip
+      const startFlipIndex = Math.max(
+        1,
+        Math.min(total, activeFolioRef.current || 1)
+      );
+      const preloadedPdfUrls = new Map<number, string>();
+      if (book.sourceType === 'pdf' && pdfRenderer) {
+        const initialWindow = computeLazyPageWindow(startFlipIndex, total, 1);
+        for (const p of initialWindow) {
+          if (disposed) return;
+          try {
+            const url = await pdfRenderer.renderPageDataUrl(
+              p,
+              zoomRef.current,
+              singlePage
+            );
+            if (url) preloadedPdfUrls.set(p, url);
+          } catch {
+            // Will surface retry state on slot if needed
+          }
+        }
+      }
+
+      if (disposed) return;
+
+      // Build imperative non-React host container so PageFlip.destroy() removing this.block is safe
+      const host = document.createElement('div');
+      host.className = 'w-full h-full';
+      wrapper.appendChild(host);
+
+      const pageElements: HTMLElement[] = [];
+      pageElements.push(createFrontHardcoverElement(book));
+
+      const curatedSections = CURATED_BOOK_CONTENT[book.bookId] || [];
+
+      for (let p = 1; p <= total; p += 1) {
+        let initialSrc: string | undefined;
+        if (book.sourceType === 'curated') {
+          const section = curatedSections[p - 1] ?? {
+            bodyParagraphs: [`Folio ${p} of ${book.title}.`],
+          };
+          initialSrc = generateCuratedPageDataUrl({
+            bookId: book.bookId,
+            pageNumber: p,
+            totalPages: total,
+            bookTitle: book.title,
+            section,
+          });
+        } else {
+          initialSrc = preloadedPdfUrls.get(p);
+        }
+
+        const slot = createInnerFolioSlot(p, initialSrc, {
+          isPdf: book.sourceType === 'pdf',
+          singlePage,
+          paperTexture: paperTextureRef.current,
+        });
+        if (book.sourceType === 'pdf') {
+          slot.retryBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            void renderPdfWindow(p, total);
+          });
+        }
+        slotsRef.current.set(p, slot);
+        pageElements.push(slot.root);
+      }
+
+      // With showCover=true, an even total element count guarantees Back Cover sits on the outside back
+      if (total % 2 === 1) {
+        pageElements.push(createEndpaperElement());
+      }
+
+      const backCoverIndex = pageElements.length;
+      pageElements.push(createBackHardcoverElement(book));
+
+      const geometry = computeReaderPageGeometry({ aspectRatio, singlePage });
+
+      const pf = new PageFlip(host, {
+        width: geometry.width,
+        height: geometry.height,
+        size: 'stretch',
+        minWidth: geometry.minWidth,
+        maxWidth: geometry.maxWidth,
+        minHeight: geometry.minHeight,
+        maxHeight: geometry.maxHeight,
+        drawShadow: true,
+        maxShadowOpacity: 0.52,
+        showCover: true,
+        usePortrait: true,
+        mobileScrollSupport: false,
+        flippingTime: pageTurnPhysics ? 820 : 120,
+        startPage: startFlipIndex,
+        showPageCorners: true,
+      });
+
+      pageFlipRef.current = pf;
+
+      const emitIndex = (flipIndex: number, playAudio: boolean) => {
+        if (disposed) return;
+        const orientation =
+          pf.getOrientation() || (singlePage ? 'portrait' : 'landscape');
+        const isFrontCover = flipIndex === 0;
+        const isBackCover = flipIndex >= backCoverIndex;
+        const folioNumber = isFrontCover
+          ? 1
+          : isBackCover
+            ? total
+            : Math.min(total, flipIndex);
+
+        activeFolioRef.current = folioNumber;
+
+        const visiblePages: number[] = [];
+        if (!isFrontCover && !isBackCover) {
+          visiblePages.push(folioNumber);
+          if (orientation === 'landscape' && folioNumber + 1 <= total) {
+            visiblePages.push(folioNumber + 1);
+          }
+        }
+
+        if (playAudio) {
+          if (isFrontCover || isBackCover) {
+            audioEngine.playHardcoverThud();
+          } else {
+            audioEngine.playPageFlip();
+          }
+        }
+
+        if (book.sourceType === 'pdf') {
+          void renderPdfWindow(folioNumber, total);
+        }
+
+        callbackRef.current({
+          flipIndex,
+          folioNumber,
+          visiblePages,
+          isFrontCover,
+          isBackCover,
+          orientation,
+        });
+      };
+
+      pf.on('flip', (ev) => {
+        emitIndex(Number(ev.data) || 0, true);
+      });
+
+      pf.on('changeState', (ev) => {
+        if (ev.data === 'user_fold') {
+          audioEngine.playPaperRustle();
+        }
+      });
+
+      pf.on('changeOrientation', () => {
+        emitIndex(pf.getCurrentPageIndex(), false);
+      });
+
+      pf.loadFromHTML(pageElements);
+
+      if (book.sourceType === 'pdf') {
+        void renderPdfWindow(startFlipIndex, total);
+      }
+
+      if (!disposed) {
+        setReady(true);
+        emitIndex(startFlipIndex, false);
+      }
+    };
+
+    void mountFlipBook();
+
+    return () => {
+      disposed = true;
+      if (pageFlipRef.current) {
+        try {
+          pageFlipRef.current.destroy();
+        } catch {
+          // Ignore teardown errors
+        }
+        pageFlipRef.current = null;
+      }
+      if (pdfRendererRef.current) {
+        void pdfRendererRef.current.destroy();
+        pdfRendererRef.current = null;
+      }
+      slotsRef.current.clear();
+      wrapper.innerHTML = '';
+    };
+    // Intentionally re-initialize only when book identity, physics mode, layout mode, or manual retry changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book.bookId, ownerId, pageTurnPhysics, singlePage, reloadNonce]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      flipNext: () => {
+        pageFlipRef.current?.flipNext('top');
+      },
+      flipPrev: () => {
+        pageFlipRef.current?.flipPrev('top');
+      },
+      goToFolio: (folioNumber: number) => {
+        const pf = pageFlipRef.current;
+        if (!pf) return;
+        const target = Math.max(1, Math.min(effectiveTotalPages, folioNumber));
+        if (pageTurnPhysics) {
+          pf.flip(target, 'top');
+        } else {
+          pf.turnToPage(target);
+        }
+      },
+    }),
+    [effectiveTotalPages, pageTurnPhysics]
+  );
+
+  if (pdfLoadError) {
+    return (
+      <div className="w-full min-h-[420px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-[#FFFFFF] rounded-xl border border-[#E6E4E0]">
+        <p className="font-headline text-2xl font-semibold text-[#171717]">
+          Manuscript Unavailable
+        </p>
+        <p className="font-body text-sm text-[#595959] max-w-md">{pdfLoadError}</p>
+        <button
+          type="button"
+          onClick={() => setReloadNonce((n) => n + 1)}
+          className="px-6 py-2.5 rounded-full bg-[#171717] text-[#FFFFFF] font-label text-xs font-medium hover:opacity-90 cursor-pointer"
+        >
+          Retry Loading PDF
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="relative w-full flex items-center justify-center"
+      data-reader-layout={singlePage ? 'single' : 'spread'}
+      data-paper-texture={paperTexture ? 'on' : 'off'}
+    >
+      {!ready && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#FAF9F7]/90 rounded-lg">
+          <LoadingState
+            message={
+              book.sourceType === 'pdf'
+                ? 'Preparing PDF pages...'
+                : 'Opening book...'
+            }
+          />
+        </div>
+      )}
+
+      {/* Dedicated non-React mount host for StPageFlip */}
+      <div
+        ref={wrapperRef}
+        className={`w-full mx-auto select-none ${
+          singlePage ? 'max-w-[700px] folio-single-host' : 'max-w-[1040px]'
+        }`}
+        style={{ minHeight: singlePage ? '360px' : '420px' }}
+      />
+    </div>
+  );
+});

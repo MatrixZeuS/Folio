@@ -1,0 +1,301 @@
+import type { BookRecord, CollectionFilter, PdfUploadMetadata, SortOption } from '../types/book';
+import type { ReadingHistoryEntry, ReadingStatistics } from '../types/reading';
+
+export const MAX_PDF_BYTES = 50 * 1024 * 1024; // 50 MB
+
+export function toRoman(num: number): string {
+  const n = Math.floor(num);
+  if (n <= 0) return 'I';
+  if (n >= 4000) return String(n);
+  const map: Array<[number, string]> = [
+    [1000, 'M'],
+    [900, 'CM'],
+    [500, 'D'],
+    [400, 'CD'],
+    [100, 'C'],
+    [90, 'XC'],
+    [50, 'L'],
+    [40, 'XL'],
+    [10, 'X'],
+    [9, 'IX'],
+    [5, 'V'],
+    [4, 'IV'],
+    [1, 'I'],
+  ];
+  let rem = n;
+  let out = '';
+  for (const [val, sym] of map) {
+    while (rem >= val) {
+      out += sym;
+      rem -= val;
+    }
+  }
+  return out;
+}
+
+export function getInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'V.S.';
+  if (parts.length === 1) return `${parts[0][0].toUpperCase()}.`;
+  return `${parts[0][0].toUpperCase()}.${parts[parts.length - 1][0].toUpperCase()}.`;
+}
+
+export function filterAndSortBooks(
+  books: BookRecord[],
+  options: {
+    query: string;
+    filter: CollectionFilter;
+    sort: SortOption;
+  }
+): BookRecord[] {
+  const q = options.query.trim().toLowerCase();
+
+  const filtered = books.filter((book) => {
+    if (options.filter === 'curated' && book.sourceType !== 'curated') return false;
+    if (options.filter === 'personal' && book.sourceType !== 'pdf') return false;
+    if (options.filter === 'favorites' && !book.favorite) return false;
+
+    if (!q) return true;
+    return (
+      book.title.toLowerCase().includes(q) ||
+      book.author.toLowerCase().includes(q) ||
+      (book.genre?.toLowerCase().includes(q) ?? false) ||
+      (book.publicationYear?.toLowerCase().includes(q) ?? false)
+    );
+  });
+
+  return [...filtered].sort((a, b) => {
+    if (options.sort === 'alphabetical') {
+      return a.title.localeCompare(b.title);
+    }
+    if (options.sort === 'recent-added') {
+      return (b.dateAdded || '').localeCompare(a.dateAdded || '');
+    }
+    // recent-read
+    const aTime = a.lastOpened || a.dateAdded || '';
+    const bTime = b.lastOpened || b.dateAdded || '';
+    return bTime.localeCompare(aTime);
+  });
+}
+
+export interface ProgressCalculationInput {
+  currentPage: number;
+  highestPageReached: number;
+  visitedPages: number[];
+  newPagesViewed: number[];
+  totalPages: number;
+}
+
+export interface ProgressCalculationResult {
+  nextCurrentPage: number;
+  nextHighestPage: number;
+  nextVisitedPages: number[];
+  newlyReadDelta: number;
+  completed: boolean;
+}
+
+export function computeReadingProgressUpdate(
+  input: ProgressCalculationInput
+): ProgressCalculationResult {
+  const total = Math.max(1, input.totalPages);
+  const visitedSet = new Set(
+    input.visitedPages.filter((p) => Number.isInteger(p) && p >= 1 && p <= total)
+  );
+  let newlyReadDelta = 0;
+
+  let latestPage = input.currentPage;
+  for (const rawPage of input.newPagesViewed) {
+    const p = Math.max(1, Math.min(total, Math.floor(rawPage)));
+    latestPage = p;
+    if (!visitedSet.has(p)) {
+      visitedSet.add(p);
+      newlyReadDelta += 1;
+    }
+  }
+
+  const nextHighestPage = Math.max(input.highestPageReached, latestPage);
+  const completed = nextHighestPage >= total;
+
+  return {
+    nextCurrentPage: latestPage,
+    nextHighestPage,
+    nextVisitedPages: Array.from(visitedSet).sort((a, b) => a - b),
+    newlyReadDelta,
+    completed,
+  };
+}
+
+export function deriveReadingStatistics(
+  books: BookRecord[],
+  history: ReadingHistoryEntry[],
+  storedTotalPagesRead?: number
+): ReadingStatistics {
+  const openedBooks = books.filter((b) => Boolean(b.lastOpened) && b.highestPageReached > 0);
+  const completedBooks = books.filter((b) => b.completed);
+  const currentlyReading = openedBooks.filter((b) => !b.completed).length;
+
+  const historyPagesSum = history.reduce((acc, entry) => acc + Math.max(0, entry.pagesRead || 0), 0);
+  const highestPagesSum = books.reduce(
+    (acc, b) => acc + Math.max(0, b.highestPageReached || 0),
+    0
+  );
+
+  const totalPagesRead = Math.max(
+    storedTotalPagesRead ?? 0,
+    historyPagesSum,
+    highestPagesSum
+  );
+
+  return {
+    totalPagesRead,
+    booksOpened: openedBooks.length,
+    booksCompleted: completedBooks.length,
+    currentlyReading,
+  };
+}
+
+export function validatePdfFile(file: {
+  name: string;
+  type: string;
+  size: number;
+}): { valid: boolean; error?: string } {
+  const lowerName = file.name.toLowerCase();
+  const isPdfMime = file.type === 'application/pdf' || file.type === 'application/x-pdf';
+  const hasPdfExt = lowerName.endsWith('.pdf');
+
+  if (!isPdfMime && !hasPdfExt) {
+    return {
+      valid: false,
+      error: 'Only archival PDF manuscripts (.pdf) may be bound into a volume.',
+    };
+  }
+  if (file.size <= 0) {
+    return {
+      valid: false,
+      error: 'The selected manuscript appears to be empty (0 bytes).',
+    };
+  }
+  if (file.size > MAX_PDF_BYTES) {
+    return {
+      valid: false,
+      error: 'Manuscript exceeds the 50 MB archival binding limit.',
+    };
+  }
+  return { valid: true };
+}
+
+export function validateBookMetadata(
+  metadata: PdfUploadMetadata
+): { valid: boolean; error?: string; sanitized: PdfUploadMetadata } {
+  const title = metadata.title.trim().slice(0, 200);
+  const author = metadata.author.trim().slice(0, 150);
+  const description = metadata.description.trim().slice(0, 1000);
+
+  if (!title) {
+    return {
+      valid: false,
+      error: 'Please enter a volume title before binding.',
+      sanitized: { ...metadata, title, author, description },
+    };
+  }
+  if (!author) {
+    return {
+      valid: false,
+      error: 'Please enter an author or compiler name.',
+      sanitized: { ...metadata, title, author, description },
+    };
+  }
+
+  return {
+    valid: true,
+    sanitized: {
+      title,
+      author,
+      description,
+      coverColor: metadata.coverColor,
+    },
+  };
+}
+
+export function computeLazyPageWindow(
+  currentPage: number,
+  totalPages: number,
+  buffer = 3
+): number[] {
+  if (totalPages <= 0) return [];
+  const clamped = Math.max(1, Math.min(totalPages, Math.floor(currentPage)));
+  const start = Math.max(1, clamped - buffer);
+  const end = Math.min(totalPages, clamped + buffer);
+  const pages: number[] = [];
+  for (let p = start; p <= end; p += 1) {
+    pages.push(p);
+  }
+  return pages;
+}
+
+export function validatePasswordStrength(password: string): {
+  valid: boolean;
+  message?: string;
+} {
+  if (password.length < 8) {
+    return { valid: false, message: 'Passphrase must contain at least 8 characters.' };
+  }
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    return {
+      valid: false,
+      message: 'Passphrase must include both letters and at least one numeral.',
+    };
+  }
+  return { valid: true };
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export interface ReaderPageGeometry {
+  width: number;
+  height: number;
+  minWidth: number;
+  maxWidth: number;
+  minHeight: number;
+  maxHeight: number;
+}
+
+export function computeReaderPageGeometry(params: {
+  aspectRatio: number;
+  singlePage: boolean;
+}): ReaderPageGeometry {
+  const rawAspect = Number.isFinite(params.aspectRatio) && params.aspectRatio > 0
+    ? params.aspectRatio
+    : 0.75;
+  const clampedAspect = Math.max(0.65, Math.min(1.45, rawAspect));
+
+  if (params.singlePage) {
+    const width = 660;
+    const height = Math.round(width / clampedAspect);
+    return {
+      width,
+      height,
+      minWidth: 480,
+      maxWidth: 720,
+      minHeight: 360,
+      maxHeight: 1100,
+    };
+  }
+
+  return {
+    width: 520,
+    height: 700,
+    minWidth: 270,
+    maxWidth: 620,
+    minHeight: 370,
+    maxHeight: 820,
+  };
+}
+

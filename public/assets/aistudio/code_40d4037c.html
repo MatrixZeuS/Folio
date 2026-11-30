@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Collection — The Antiquarian Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mahogany': '#1c120c',
+        'espresso': '#2b1b12',
+        'parchment': '#f2e6d0',
+        'parchment-aged': '#e3d0ae',
+        'brass': '#c59b4b',
+        'brass-aged': '#8c6628',
+        'sepia': '#3b2a1e',
+        'crimson': '#8a2822',
+        'primary': '#8a2822',
+        'on-primary': '#f2e6d0',
+        'secondary': '#c59b4b',
+        'on-secondary': '#1c120c',
+        'surface': '#1c120c',
+        'on-surface': '#f2e6d0',
+        'surface-container': '#2b1b12',
+        'on-surface-container': '#e3d0ae',
+        'surface-parchment': '#f2e6d0',
+        'on-surface-parchment': '#3b2a1e',
+        'surface-parchment-warm': '#e3d0ae',
+        'on-surface-parchment-warm': '#3b2a1e',
+        'outline': '#8c6628',
+        'outline-variant': '#52443c',
+        'muted': '#baa79e',
+        'sepia-muted': '#665E4C',
+        'aged-leather': '#3A2519',
+        'antique-gold': '#D6B46A',
+        'warm-linen': '#E8DEC8',
+        'ink-black': '#211810',
+        'oxblood': '#6B252B',
+        'forest-green': '#304C3A',
+        'navy': '#1B2838',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Crimson Text"', 'sans-serif'],
+        'label': ['"Cormorant Garamond"', 'sans-serif'],
+        'mono': ['"Courier Prime"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.6px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'clasp-toggle': '220ms',
+        'folio-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'clasp-toggle': '0ms',
+        'folio-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'clasp-toggle': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'folio-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&amp;family=Courier+Prime:wght@400;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .study-vignette {
+      background: radial-gradient(ellipse at 50% 15%, rgba(197, 155, 75, 0.1) 0%, rgba(28, 18, 12, 0.4) 55%, rgba(10, 5, 2, 0.9) 100%);
+    }
+    .shelf-plank {
+      background: linear-gradient(180deg, #3b2417 0%, #2b1b12 38%, #1c120c 100%);
+      box-shadow: 0 14px 28px rgba(6, 3, 1, 0.85), inset 0 2px 0 rgba(197, 155, 75, 0.25);
+    }
+    .book-cover-shadow {
+      box-shadow: -6px 8px 18px rgba(6, 3, 1, 0.82), inset 10px 0 14px rgba(10, 5, 2, 0.55), inset 0 1px 0 rgba(197, 155, 75, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] w-full relative flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="fixed inset-0 study-vignette pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Top Brass-Trimmed Ledger Navigation Bar -->
+    <header class="sticky top-0 z-20 bg-surface-container/95 border-b border-outline/80 shadow-xl">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../mahogany-bookshelf/MahoganyBookshelf.html" class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-full bg-primary border border-brass flex items-center justify-center shadow-md">
+            <span data-design-text-token="title-lg" class="font-display text-title-lg italic text-on-primary">A.V.</span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md italic text-parchment">The Antiquarian Folio</span>
+        </a>
+
+        <nav aria-label="Primary Archive Navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="../mahogany-bookshelf/MahoganyBookshelf.html" class="font-label text-label-lg uppercase tracking-widest text-muted hover:text-parchment pb-gutter-xs border-b-2 border-transparent">
+            <span data-design-text-token="label-lg">Library</span>
+          </a>
+          <a href="../personal-collection/PersonalCollection.html" aria-current="page" class="font-label text-label-lg uppercase tracking-widest text-brass pb-gutter-xs border-b-2 border-brass">
+            <span data-design-text-token="label-lg">My Collection</span>
+          </a>
+          <a href="../reading-history/ReadingHistory.html" class="font-label text-label-lg uppercase tracking-widest text-muted hover:text-parchment pb-gutter-xs border-b-2 border-transparent">
+            <span data-design-text-token="label-lg">Reading History</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="../pdf-binding-modal/PdfBindingModal.html" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-md bg-brass text-ink-black border border-antique-gold shadow-md hover:bg-antique-gold transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">+ Bind New PDF</span>
+          </a>
+          <a href="../ambient-desk-settings/AmbientDeskSettings.html" aria-label="Ambient Desk Settings" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface text-brass border border-outline/80 hover:border-brass hover:text-parchment">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Personal Collection Content -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <header class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase tracking-widest text-brass">Private Vault · 4 Bound Volumes</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg italic text-parchment">Personal Collection</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-brass text-ink-black font-label text-label-sm uppercase tracking-wider">All Volumes</button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-parchment border border-outline font-label text-label-sm uppercase tracking-wider hover:border-brass">Uploaded PDFs</button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container text-parchment border border-outline font-label text-label-sm uppercase tracking-wider hover:border-brass">Favorites</button>
+        </div>
+      </header>
+
+      <!-- Collection Shelf -->
+      <section aria-label="Managed Volumes Shelf">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl items-stretch px-gutter-md">
+
+          <!-- Book 1: Navy Celestial -->
+          <article class="flex flex-col rounded-r-lg rounded-l-DEFAULT bg-navy border border-brass/70 p-gutter-md pl-gutter-lg book-cover-shadow justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold">1884 · ASTRONOMY</span>
+              <span class="material-symbols-outlined text-title-lg text-brass" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBHy2Sm1eZaJJfi9w_NnD2lhmFr05vRlNzr3FLzKzRXcYa5KsJRYca7bW4vJ7TEpSw3B6xAMIBG7vZ6z3Wk9uZFJOW_tIKeATF1_cJdR7PCn-ErVbWpvMGa8ERlKeNQUTypGRKcb27X89Vy_mP3dGWwRYPaDdWvF5rRJXQnkKifLWpLjWicOTeiOsnSDpIuj5iQiI2Lyf1_vOHeJGgw2cOsm-zxRti5qwEDTo24DKNZVDaNzGAK_uCemeQVyTdt" alt="Compendium of Celestial Cartography" class="w-full h-36 object-cover rounded-sm border border-brass/50">
+            <div class="text-center">
+              <h2 data-design-text-token="label-lg" class="font-title text-label-lg italic text-parchment">Compendium of Celestial Cartography</h2>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-parchment-aged">Star Charts &amp; Spheres</p>
+            </div>
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-brass/30">
+              <div class="flex justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment-aged">Folio XII / CXXIV</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold tabular-nums">10%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <button type="button" class="flex-1 py-gutter-xs rounded-sm bg-surface/80 text-brass border border-brass/50 font-label text-label-sm hover:border-brass">Edit Details</button>
+                <button type="button" aria-label="Remove volume" class="p-gutter-xs rounded-sm bg-surface/80 text-muted border border-outline-variant hover:text-parchment">
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Book 2: Forest Green Botanicals -->
+          <article class="flex flex-col rounded-r-lg rounded-l-DEFAULT bg-forest-green border border-brass/70 p-gutter-md pl-gutter-lg book-cover-shadow justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold">1872 · BOTANY</span>
+              <span class="material-symbols-outlined text-title-lg text-brass" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkUKLihcKhxKLHq90CsUs3gAx6lmHdOT0XVT0u-maaKsQSdVmUhYPvBYmldLTcDIsJs0e8hsYfMqN_nvPXwnICvoOzxy-x9qtohWJ0ATKLZ72-85uZqK3-fMifyQW47LrngCgkOay-pq7Pa7rhsE9aB99L3jmD0VdE16kWV6mqLf42EA9dVlprb1X70iU9rOxI5gYCyO9ZTEgB3u3ncAUn9-CuARAMyh18uhdQ5BmiJHYH7GN8PKhhf1Fr4tDak9ytcJE" alt="Botanicals of the Old World" class="w-full h-36 object-cover rounded-sm border border-brass/50">
+            <div class="text-center">
+              <h2 data-design-text-token="label-lg" class="font-title text-label-lg italic text-parchment">Botanicals of the Old World</h2>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-parchment-aged">Herbalism &amp; Flora</p>
+            </div>
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-brass/30">
+              <div class="flex justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment-aged">Folio LXVIII / XC</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold tabular-nums">75%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <button type="button" class="flex-1 py-gutter-xs rounded-sm bg-surface/80 text-brass border border-brass/50 font-label text-label-sm hover:border-brass">Edit Details</button>
+                <button type="button" aria-label="Remove volume" class="p-gutter-xs rounded-sm bg-surface/80 text-muted border border-outline-variant hover:text-parchment">
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Book 3: Oxblood Clockwork -->
+          <article class="flex flex-col rounded-r-lg rounded-l-DEFAULT bg-oxblood border border-brass/70 p-gutter-md pl-gutter-lg book-cover-shadow justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold">1891 · HOROLOGY</span>
+              <span class="material-symbols-outlined text-title-lg text-parchment-aged" style="font-variation-settings: &#39;FILL&#39; 0;">favorite</span>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXyFdzjb9fq44d0Ub9u7tIl1DJJpjwWZd4Sx9WuhkbgSHX6RuKbzyJrfFeCKmqG_lBHsmeDI5uKoqZpviuIwFrxxW9ISu8AUAEom-cHJe2Ez8Fkh5wNElFuJLT_ZTTIH-1rs-9-wIn2agAM5BtPqIww-UDmTWcYXv6VUXF8NmMZcVhSZgC2Dv1hqCEgzLNTjb80DkKNma3vKwaioQRmzs3Oj-QXWuR1PC6sBBqqCeW6KLiQNYoK3NeSmLjqvUP" alt="Chronicles of Clockwork and Brass" class="w-full h-36 object-cover rounded-sm border border-brass/50">
+            <div class="text-center">
+              <h2 data-design-text-token="label-lg" class="font-title text-label-lg italic text-parchment">Chronicles of Clockwork &amp; Brass</h2>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-parchment-aged">Mechanical Engineering</p>
+            </div>
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-brass/30">
+              <div class="flex justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment-aged">Folio XXXII / LXIV</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold tabular-nums">50%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <button type="button" class="flex-1 py-gutter-xs rounded-sm bg-surface/80 text-brass border border-brass/50 font-label text-label-sm hover:border-brass">Edit Details</button>
+                <button type="button" aria-label="Remove volume" class="p-gutter-xs rounded-sm bg-surface/80 text-muted border border-outline-variant hover:text-parchment">
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Book 4: Ink Black Gothic -->
+          <article class="flex flex-col rounded-r-lg rounded-l-DEFAULT bg-ink-black border border-brass/70 p-gutter-md pl-gutter-lg book-cover-shadow justify-between gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold">1845 · GOTHIC</span>
+              <span class="material-symbols-outlined text-title-lg text-brass" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyWBkm52wwRt33WpWbff6RMep_e-ohtjH_xfXPQXyVES5veli6GQvD4tMoFy2MvrvhL31f_IrEPxDElh7KFRDZ-cprws6dANZkJqJQxoRHwG249GMoTVpeyveaWjPIrLXgcmPijdkbtMTsexjFzjlAyEPfVE6uArHHcoNxdLx2V-L7AQ5ItRzFG7zYc5SU6k4kO_sUCLaEMuKd1NPFT1Q4U0dq9mpqxpvQkkaIwFLHAu2KBemzNVuFoSBkUgWdOkVo" alt="The Raven and Other Tales" class="w-full h-36 object-cover rounded-sm border border-brass/50">
+            <div class="text-center">
+              <h2 data-design-text-token="label-lg" class="font-title text-label-lg italic text-brass">The Raven &amp; Other Tales</h2>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-parchment-aged">Edgar Allan Poe</p>
+            </div>
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-brass/30">
+              <div class="flex justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-parchment-aged">Folio XL / XL</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-antique-gold tabular-nums">100%</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <button type="button" class="flex-1 py-gutter-xs rounded-sm bg-surface/80 text-brass border border-brass/50 font-label text-label-sm hover:border-brass">Edit Details</button>
+                <button type="button" aria-label="Remove volume" class="p-gutter-xs rounded-sm bg-surface/80 text-muted border border-outline-variant hover:text-parchment">
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+        </div>
+        <div class="h-6 w-full rounded-sm shelf-plank border-t border-brass-aged/50 relative mt-gutter-sm" aria-hidden="true">
+          <div class="absolute left-12 -bottom-3 w-4 h-3 bg-brass-aged rounded-b-sm"></div>
+          <div class="absolute right-12 -bottom-3 w-4 h-3 bg-brass-aged rounded-b-sm"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>
