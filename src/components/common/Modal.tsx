@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -54,7 +55,9 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
+  // Portal to <body> so the dialog is never trapped under the nav bars by a
+  // parent stacking context (e.g. an animated <main>).
+  return createPortal(
     <div
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:p-6 bg-black/50 backdrop-blur-[2px] animate-fade-in"
       role="presentation"
@@ -100,6 +103,7 @@ export function Modal({
 
         <div className="px-5 sm:px-8 pt-5 pb-[calc(1.5rem+var(--safe-bottom))] sm:pb-8">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }

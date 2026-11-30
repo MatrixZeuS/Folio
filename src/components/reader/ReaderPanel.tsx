@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface ReaderPanelProps {
@@ -26,7 +27,7 @@ export function ReaderPanel({ open, title, onClose, children }: ReaderPanelProps
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50" role="presentation">
       <div
         className="absolute inset-0 bg-black/40 sm:bg-black/10 animate-fade-in"
@@ -59,6 +60,7 @@ export function ReaderPanel({ open, title, onClose, children }: ReaderPanelProps
           {children}
         </div>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
