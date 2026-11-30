@@ -1,4 +1,5 @@
-import { BookOpen, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { FolioMark } from '../common/FolioMark';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { AccountMenu } from './AccountMenu';
@@ -15,9 +16,7 @@ export function BrandMark({ compactBelow = 'lg' }: { compactBelow?: 'sm' | 'lg' 
     compactBelow === 'never' ? 'hidden' : compactBelow === 'sm' ? 'sm:hidden' : 'lg:hidden';
   return (
     <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0" aria-label="The Antiquarian Folio — home">
-      <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-ink text-on-ink shrink-0">
-        <BookOpen className="w-[18px] h-[18px]" aria-hidden="true" />
-      </span>
+      <FolioMark className="h-8 w-auto text-ink shrink-0" />
       <span className="font-headline text-[22px] leading-none font-semibold text-ink whitespace-nowrap">
         <span className={full}>The Antiquarian Folio</span>
         <span className={short}>Folio</span>
