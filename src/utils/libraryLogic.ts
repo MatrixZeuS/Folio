@@ -55,7 +55,7 @@ export function filterAndSortBooks(
 
   const filtered = books.filter((book) => {
     if (options.filter === 'curated' && book.sourceType !== 'curated') return false;
-    if (options.filter === 'personal' && book.sourceType !== 'pdf') return false;
+    if (options.filter === 'personal' && !isUploadedBook(book)) return false;
     if (options.filter === 'favorites' && !book.favorite) return false;
 
     if (!q) return true;
@@ -187,6 +187,35 @@ export function validatePdfFile(file: {
   return { valid: true };
 }
 
+/** True for books the user uploaded (PDF or CBZ). */
+export function isUploadedBook(book: { sourceType: string }): boolean {
+  return book.sourceType === 'pdf' || book.sourceType === 'cbz';
+}
+
+export const MAX_CBZ_BYTES = 300 * 1024 * 1024;
+
+/** Validate an uploaded PDF or CBZ file and report which format it is. */
+export function validateUploadFile(file: {
+  name: string;
+  type: string;
+  size: number;
+}): { valid: boolean; format?: 'pdf' | 'cbz'; error?: string } {
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.cbz') || file.type === 'application/vnd.comicbook+zip' || file.type === 'application/x-cbz') {
+    if (file.size <= 0) return { valid: false, error: 'The selected file appears to be empty.' };
+    if (file.size > MAX_CBZ_BYTES) return { valid: false, error: 'Comic archives can be up to 300 MB.' };
+    return { valid: true, format: 'cbz' };
+  }
+  const pdf = validatePdfFile(file);
+  if (!pdf.valid) {
+    return {
+      valid: false,
+      error: pdf.error?.startsWith('Only') ? 'Choose a PDF (.pdf) or comic book archive (.cbz).' : pdf.error,
+    };
+  }
+  return { valid: true, format: 'pdf' };
+}
+
 export function validateBookMetadata(
   metadata: PdfUploadMetadata
 ): { valid: boolean; error?: string; sanitized: PdfUploadMetadata } {
@@ -270,6 +299,8 @@ export interface ReaderPageGeometry {
 export function computeReaderPageGeometry(params: {
   aspectRatio: number;
   singlePage: boolean;
+  /** Width (px) the book is allowed to occupy so it fits the viewport height. */
+  fitWidth?: number;
 }): ReaderPageGeometry {
   const rawAspect = Number.isFinite(params.aspectRatio) && params.aspectRatio > 0
     ? params.aspectRatio
@@ -282,7 +313,8 @@ export function computeReaderPageGeometry(params: {
     return {
       width,
       height,
-      minWidth: 480,
+      // Keep minWidth above half the container so StPageFlip stays in portrait (single page)
+      minWidth: params.fitWidth ? Math.min(480, Math.ceil(params.fitWidth / 2) + 10) : 480,
       maxWidth: 720,
       minHeight: 360,
       maxHeight: 1100,

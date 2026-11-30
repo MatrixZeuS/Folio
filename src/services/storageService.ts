@@ -16,9 +16,11 @@ export async function uploadPdfToStorage(params: {
   uid: string;
   bookId: string;
   file: File;
+  format?: 'pdf' | 'cbz';
   onProgress?: (percent: number) => void;
 }): Promise<StorageUploadResult> {
-  const storagePath = `users/${params.uid}/pdfs/${params.bookId}.pdf`;
+  const ext = params.format === 'cbz' ? 'cbz' : 'pdf';
+  const storagePath = `users/${params.uid}/pdfs/${params.bookId}.${ext}`;
   if (!storage) {
     return { storagePath: '', downloadUrl: '', uploadedToCloud: false };
   }
@@ -28,7 +30,7 @@ export async function uploadPdfToStorage(params: {
   try {
     const downloadUrl = await new Promise<string>((resolve, reject) => {
       const task = uploadBytesResumable(fileRef, params.file, {
-        contentType: 'application/pdf',
+        contentType: ext === 'cbz' ? 'application/vnd.comicbook+zip' : 'application/pdf',
       });
 
       // Guard against indefinite hang if storage bucket is unprovisioned/CORS-blocked

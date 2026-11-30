@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { BookRecord, CoverColor } from '../../types/book';
 import { generateBookCoverDataUrl } from '../../utils/canvasBookGenerator';
+import { isUploadedBook } from '../../utils/libraryLogic';
 
 interface BookCoverProps {
   book: BookRecord;
@@ -16,7 +17,7 @@ const FALLBACK_BG: Record<CoverColor, string> = {
 
 export function BookCover({ book, className = 'aspect-[2/3]' }: BookCoverProps) {
   const generatedCover = useMemo(() => {
-    if (book.sourceType === 'pdf' && book.coverImage) {
+    if (isUploadedBook(book) && book.coverImage) {
       return '';
     }
     return generateBookCoverDataUrl({
@@ -38,7 +39,7 @@ export function BookCover({ book, className = 'aspect-[2/3]' }: BookCoverProps) 
     book.coverImage,
   ]);
 
-  if (book.sourceType === 'pdf' && book.coverImage) {
+  if (isUploadedBook(book) && book.coverImage) {
     return (
       <div
         className={`relative w-full ${className} rounded-[6px] bg-paper border border-line shadow-md overflow-hidden`}

@@ -1,5 +1,6 @@
 import type { BookRecord } from '../types/book';
-import { validatePdfFile } from '../utils/libraryLogic';
+import { validatePdfFile, validateUploadFile } from '../utils/libraryLogic';
+import { inspectCbzBytes } from '../utils/cbzReader';
 import { inspectPdfBytes, type InspectedPdfResult } from '../utils/pdfRenderer';
 import { loadPdfFromIndexedDb, savePdfToIndexedDb } from '../utils/storageHelpers';
 
@@ -23,6 +24,20 @@ export async function inspectUploadedPdf(file: File): Promise<InspectedPdfResult
   };
 }
 
+/** Inspect an uploaded PDF or CBZ: page count, cover thumbnail and raw bytes. */
+export async function inspectUploadedFile(
+  file: File
+): Promise<InspectedPdfResult & { bytes: Uint8Array; format: 'pdf' | 'cbz' }> {
+  const validation = validateUploadFile({ name: file.name, type: file.type, size: file.size });
+  if (!validation.valid || !validation.format) {
+    throw new Error(validation.error || 'Unsupported file.');
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const inspected =
+    validation.format === 'cbz' ? await inspectCbzBytes(bytes) : await inspectPdfBytes(bytes);
+  return { ...inspected, bytes, format: validation.format };
+}
+
 export async function resolvePdfBytesForBook(
   book: BookRecord,
   ownerId: string
@@ -43,6 +58,6 @@ export async function resolvePdfBytesForBook(
   }
 
   throw new Error(
-    'This PDF manuscript is not cached in the local vault on this device.'
+    'This file is not stored on this device. Upload it again to read it here.'
   );
 }

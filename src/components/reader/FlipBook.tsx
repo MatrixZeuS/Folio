@@ -17,7 +17,16 @@ import {
   computeLazyPageWindow,
   computeReaderPageGeometry,
 } from '../../utils/libraryLogic';
+import { CbzDocumentRenderer } from '../../utils/cbzReader';
 import { PdfDocumentRenderer } from '../../utils/pdfRenderer';
+
+/** Common surface of the PDF and CBZ page renderers. */
+interface DocRenderer {
+  loadFromBytes(bytes: Uint8Array): Promise<number>;
+  getPageAspectRatio(pageNumber?: number): Promise<number>;
+  renderPageDataUrl(pageNumber: number, zoom?: number, singlePage?: boolean): Promise<string>;
+  destroy(): Promise<void>;
+}
 import { LoadingState } from '../common/LoadingState';
 import {
   createBackHardcoverElement,
@@ -52,6 +61,13 @@ interface FlipBookProps {
   }) => void;
 }
 
+/** Widest the book may be so the whole page fits between the toolbar and bottom bar. */
+function fitWidthFor(aspectRatio: number, singlePage: boolean): number {
+  const chrome = window.innerWidth < 640 ? 180 : 250;
+  const availableHeight = Math.max(320, window.innerHeight - chrome);
+  return Math.max(260, Math.floor(availableHeight * aspectRatio * (singlePage ? 1 : 2)));
+}
+
 export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipBook(
   {
     book,
@@ -68,7 +84,9 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
 ) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const pageFlipRef = useRef<PageFlip | null>(null);
-  const pdfRendererRef = useRef<PdfDocumentRenderer | null>(null);
+  const pdfRendererRef = useRef<DocRenderer | null>(null);
+  const isComic = book.sourceType === 'cbz';
+  const isDoc = book.sourceType === 'pdf' || isComic;
   const slotsRef = useRef<Map<number, PageDomSlot>>(new Map());
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
@@ -80,6 +98,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
   const curatedToneRef = useRef(curatedTone);
   curatedToneRef.current = curatedTone;
 
+  const aspectRef = useRef(560 / 760);
   const activeFolioRef = useRef(Math.max(1, initialFolio || 1));
 
   const callbackRef = useRef(onFlipIndexChange);
@@ -89,6 +108,22 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
   const [pdfLoadError, setPdfLoadError] = useState<string | null>(null);
   const [effectiveTotalPages, setEffectiveTotalPages] = useState(book.totalPages);
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  // Keep the book fitted to the viewport height when the window resizes / goes full screen
+  useEffect(() => {
+    const onResize = () => {
+      const wrapper = wrapperRef.current;
+      if (!wrapper || !ready) return;
+      wrapper.style.width = `${fitWidthFor(aspectRef.current, singlePageRef.current)}px`;
+      try {
+        pageFlipRef.current?.update();
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [ready]);
 
   // Reset active folio only when switching to a different book
   useEffect(() => {
@@ -154,7 +189,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
 
   // Re-render visible PDF window if zoom increases to 1.5x for sharper text
   useEffect(() => {
-    if (book.sourceType !== 'pdf' || !ready) return;
+    if (!isDoc || !ready) return;
     const pf = pageFlipRef.current;
     if (!pf) return;
     const idx = pf.getCurrentPageIndex();
@@ -176,14 +211,14 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
       slotsRef.current.clear();
 
       let total = Math.max(1, book.totalPages);
-      let pdfRenderer: PdfDocumentRenderer | null = null;
+      let pdfRenderer: DocRenderer | null = null;
       let aspectRatio = 560 / 760;
 
-      if (book.sourceType === 'pdf') {
+      if (isDoc) {
         try {
           const bytes = await resolvePdfBytesForBook(book, ownerId);
           if (disposed) return;
-          pdfRenderer = new PdfDocumentRenderer();
+          pdfRenderer = isComic ? new CbzDocumentRenderer() : new PdfDocumentRenderer();
           const detectedCount = await pdfRenderer.loadFromBytes(bytes);
           if (disposed) {
             await pdfRenderer.destroy();
@@ -201,7 +236,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
             setPdfLoadError(
               err instanceof Error
                 ? err.message
-                : 'Unable to open this PDF manuscript.'
+                : 'Unable to open this file.'
             );
           }
           return;
@@ -234,7 +269,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
         Math.min(total, activeFolioRef.current || 1)
       );
       const preloadedPdfUrls = new Map<number, string>();
-      if (book.sourceType === 'pdf' && pdfRenderer) {
+      if (isDoc && pdfRenderer) {
         const initialWindow = computeLazyPageWindow(startFlipIndex, total, 1);
         for (const p of initialWindow) {
           if (disposed) return;
@@ -282,10 +317,11 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
         }
 
         const slot = createInnerFolioSlot(p, initialSrc, {
-          isPdf: book.sourceType === 'pdf',
+          isPdf: isDoc,
+          isComic,
           singlePage,
         });
-        if (book.sourceType === 'pdf') {
+        if (isDoc) {
           slot.retryBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             void renderPdfWindow(p, total);
@@ -303,7 +339,11 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
       const backCoverIndex = pageElements.length;
       pageElements.push(createBackHardcoverElement(book));
 
-      const geometry = computeReaderPageGeometry({ aspectRatio, singlePage });
+      const fitWidth = fitWidthFor(aspectRatio, singlePage);
+      aspectRef.current = aspectRatio;
+      wrapper.style.width = `${fitWidth}px`;
+      wrapper.style.maxWidth = '100%';
+      const geometry = computeReaderPageGeometry({ aspectRatio, singlePage, fitWidth });
 
       const pf = new PageFlip(host, {
         width: geometry.width,
@@ -355,7 +395,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
           }
         }
 
-        if (book.sourceType === 'pdf') {
+        if (isDoc) {
           void renderPdfWindow(folioNumber, total);
         }
 
@@ -385,7 +425,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
 
       pf.loadFromHTML(pageElements);
 
-      if (book.sourceType === 'pdf') {
+      if (isDoc) {
         void renderPdfWindow(startFlipIndex, total);
       }
 
@@ -445,7 +485,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
     return (
       <div className="w-full min-h-[420px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-card rounded-xl border border-line">
         <p className="font-headline text-2xl font-semibold text-ink">
-          This PDF couldn't be opened
+          This file couldn't be opened
         </p>
         <p className="font-body text-sm text-ink-2 max-w-md">{pdfLoadError}</p>
         <button
@@ -453,7 +493,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
           onClick={() => setReloadNonce((n) => n + 1)}
           className="px-6 py-2.5 rounded-full bg-ink text-on-ink font-label text-xs font-medium hover:opacity-90 cursor-pointer"
         >
-          Retry Loading PDF
+          Try again
         </button>
       </div>
     );
@@ -463,15 +503,18 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
     <div
       className="relative w-full flex items-center justify-center"
       data-reader-layout={singlePage ? 'single' : 'spread'}
-      data-page-texture={pageTexture}
-      style={{ ['--page-texture-opacity' as string]: String(textureIntensity / 100) }}
+      data-page-texture={isComic ? 'none' : pageTexture}
+      style={{
+        ['--page-texture-opacity' as string]: String(textureIntensity / 100),
+        minWidth: ready ? undefined : 'min(100%, 520px)',
+      }}
     >
       {!ready && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-paper/90 rounded-lg">
           <LoadingState
             message={
-              book.sourceType === 'pdf'
-                ? 'Preparing PDF pages...'
+              isDoc
+                ? 'Preparing pages…'
                 : 'Opening book...'
             }
           />
@@ -482,7 +525,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
       <div
         ref={wrapperRef}
         className={`w-full mx-auto select-none ${
-          singlePage ? 'max-w-[700px] folio-single-host' : 'max-w-[1040px]'
+          singlePage ? 'folio-single-host' : ''
         }`}
         style={{ minHeight: singlePage ? '360px' : '420px' }}
       />

@@ -22,12 +22,12 @@ function splitAccentTitle(title: string): { leading: string; accent: string } {
 }
 
 function buildHighlights(book: BookRecord): string[] {
-  const genreLabel = book.genre || (book.sourceType === 'pdf' ? 'Uploaded Manuscript' : 'Classic Folio');
+  const genreLabel = book.genre || (book.sourceType === 'cbz' ? 'Comic' : book.sourceType === 'pdf' ? 'Uploaded Manuscript' : 'Classic Folio');
   const yearInfo = book.publicationYear ? `Edition dated ${book.publicationYear}` : 'Private archival binding';
   const folioInfo =
     book.highestPageReached > 0
       ? `Currently at Folio ${toRoman(book.currentPage || 1)} of ${toRoman(book.totalPages)} (${book.totalPages} pages).`
-      : `${book.totalPages} total ${book.sourceType === 'pdf' ? 'rendered PDF pages' : 'illuminated folios'} ready for interactive reading.`;
+      : `${book.totalPages} total ${book.sourceType === 'cbz' ? 'comic pages' : book.sourceType === 'pdf' ? 'rendered PDF pages' : 'illuminated folios'} ready for interactive reading.`;
 
   return [
     `${genreLabel} curated for focused, distraction-free reading.`,
@@ -64,7 +64,7 @@ export function BookDetailsModal({
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-accent-soft text-on-accent-soft px-3.5 py-1 font-label text-xs font-medium">
-                {book.genre || (book.sourceType === 'pdf' ? 'Personal PDF' : 'Curated Folio')}
+                {book.genre || (book.sourceType === 'cbz' ? 'Comic (CBZ)' : book.sourceType === 'pdf' ? 'Personal PDF' : 'Curated Folio')}
               </span>
               {book.publicationYear && (
                 <span className="inline-flex items-center rounded-full bg-chip text-ink-2 px-3 py-1 font-mono text-xs tabular-nums">

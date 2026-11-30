@@ -48,8 +48,8 @@ export function DropZone({
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,application/pdf"
-          aria-label="Choose PDF manuscript file"
+          accept=".pdf,.cbz,application/pdf,application/vnd.comicbook+zip,application/x-cbz"
+          aria-label="Choose a PDF or CBZ file"
           className="sr-only"
           onChange={(e) => handleFiles(e.target.files)}
         />
@@ -58,14 +58,14 @@ export function DropZone({
         </div>
         <div>
           <p className="font-title text-sm font-semibold text-ink">
-            {inspecting ? 'Inspecting PDF...' : 'Upload PDF'}
+            {inspecting ? 'Reading file…' : 'Upload a PDF or comic'}
           </p>
           <p className="font-body text-xs text-ink-2 truncate px-2 tabular-nums">
             {stagedFile
               ? `${stagedFile.name} · ${formatFileSize(stagedFile.size)}${
                   pageCount !== null ? ` · ${pageCount} pages` : ''
                 }`
-              : 'Drop a PDF file here (up to 50 MB)'}
+              : 'Drop a .pdf (up to 50 MB) or .cbz (up to 300 MB)'}
           </p>
         </div>
         <button

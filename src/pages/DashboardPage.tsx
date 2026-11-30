@@ -10,6 +10,7 @@ import { buildDefaultCuratedBookRecords } from '../data/curatedBooks';
 import { useAuth } from '../hooks/useAuth';
 import { useBooks } from '../hooks/useBooks';
 import type { BookRecord } from '../types/book';
+import { isUploadedBook } from '../utils/libraryLogic';
 
 type DiscoveryTab = 'for-you' | 'popular' | 'curated' | 'pdfs';
 
@@ -35,7 +36,7 @@ export function DashboardPage() {
   );
 
   const personalPdfs = useMemo(
-    () => books.filter((b) => b.sourceType === 'pdf'),
+    () => books.filter(isUploadedBook),
     [books]
   );
 
@@ -143,7 +144,7 @@ export function DashboardPage() {
           { id: 'for-you', label: 'For you', count: books.length },
           { id: 'popular', label: 'Popular', count: popularBooks.length },
           { id: 'curated', label: 'Curated classics', count: curatedBooks.length },
-          { id: 'pdfs', label: 'Personal PDFs', count: personalPdfs.length },
+          { id: 'pdfs', label: 'My uploads', count: personalPdfs.length },
         ]}
       />
 
@@ -240,7 +241,7 @@ export function DashboardPage() {
         {displayedBooks.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-line p-8 text-center space-y-3">
             <p className="font-body text-sm text-ink-2">
-              No personal PDF manuscripts uploaded yet.
+              Nothing uploaded yet.
             </p>
             <button
               type="button"
@@ -253,7 +254,7 @@ export function DashboardPage() {
               }}
               className="inline-flex items-center justify-center rounded-full bg-ink text-on-ink px-5 py-2.5 font-label text-xs font-medium hover:opacity-90 cursor-pointer"
             >
-              {user ? 'Add Your First PDF' : 'Sign In to Upload PDFs'}
+              {user ? 'Upload a PDF or comic' : 'Sign in to upload'}
             </button>
           </div>
         ) : (
