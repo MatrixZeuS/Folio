@@ -114,7 +114,7 @@ export function LibraryPage({
       )}
 
       {/* Filters & Search */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sticky top-16 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-3 bg-paper/85 backdrop-blur-md lg:static lg:bg-transparent lg:backdrop-blur-none lg:py-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sticky top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-3 bg-paper/85 backdrop-blur-md lg:static lg:bg-transparent lg:backdrop-blur-none lg:py-0">
         <CollectionTabs activeFilter={filter} onSelectFilter={setFilter} counts={counts} />
         <div className="w-full lg:w-[400px] shrink-0">
           <SearchToolbar query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} />

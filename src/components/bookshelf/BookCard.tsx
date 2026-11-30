@@ -23,7 +23,7 @@ export function BookCard({ book, onToggleFavorite, onOpenDetails }: BookCardProp
     'block w-full text-left rounded-[6px] cursor-pointer transition-transform duration-200 ease-out group-hover:-translate-y-1.5 group-hover:[&>div]:shadow-xl';
 
   return (
-    <article className="group relative flex flex-col gap-3 min-w-0">
+    <article className="group relative isolate flex flex-col gap-3 min-w-0">
       <div className="relative">
         {onToggleFavorite && (
           <button
@@ -35,7 +35,7 @@ export function BookCard({ book, onToggleFavorite, onOpenDetails }: BookCardProp
             }}
             aria-label={book.favorite ? `Remove ${book.title} from favourites` : `Add ${book.title} to favourites`}
             aria-pressed={book.favorite}
-            className={`absolute top-2 right-2 z-20 inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm hover:bg-white transition-all cursor-pointer ${
+            className={`absolute top-2 right-2 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm hover:bg-white transition-all cursor-pointer ${
               book.favorite ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100'
             }`}
           >
