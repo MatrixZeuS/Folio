@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react';
+import { FolioMark } from './FolioMark';
 
 interface LoadingStateProps {
   message?: string;
@@ -15,9 +15,7 @@ export function LoadingState({
       role="status"
       aria-live="polite"
     >
-      <div className="w-12 h-12 rounded-full bg-chip border border-line flex items-center justify-center">
-        <BookOpen className="w-5 h-5 text-ink animate-pulse" aria-hidden="true" />
-      </div>
+      <FolioMark className="h-12 w-auto text-ink animate-pulse" />
       <div className="flex flex-col gap-1">
         <p className="font-headline text-2xl font-semibold text-ink">{message}</p>
         <p className="font-body text-sm text-ink-2">{submessage}</p>

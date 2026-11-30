@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, ChevronRight, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { FolioMark } from '../common/FolioMark';
 import { BrandMark } from '../layout/NavigationBar';
 import { Link, useNavigate } from 'react-router-dom';
 import { CURATED_BOOKS } from '../../data/curatedBooks';
@@ -189,9 +190,7 @@ export function Login() {
           className="lg:col-span-6 w-full max-w-md mx-auto bg-card rounded-[28px] p-6 sm:p-8 shadow-xl border border-line/70 space-y-5"
         >
           <div className="text-center space-y-1.5">
-            <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-ink text-on-ink mb-1">
-              <BookOpen className="w-5 h-5" aria-hidden="true" />
-            </div>
+            <FolioMark className="h-12 w-auto mx-auto text-ink mb-2" />
             <h1
               id="auth-heading"
               className="font-headline text-3xl font-semibold text-ink"
