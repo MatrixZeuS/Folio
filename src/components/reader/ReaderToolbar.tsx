@@ -1,103 +1,101 @@
-import { Bookmark, ChevronLeft, Heart, Settings } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ChevronLeft, Heart, List, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { BookRecord } from '../../types/book';
-import { toRoman } from '../../utils/libraryLogic';
-import { isDarkReaderSurface, type ReaderSurfaceTheme } from './ReadingEnvironment';
 
 interface ReaderToolbarProps {
   book: BookRecord;
-  currentPage: number;
-  coverLabel?: string | null;
-  surfaceTheme: ReaderSurfaceTheme;
+  pageLabel: string;
   isFavorite: boolean;
   isBookmarked: boolean;
+  bookmarkCount: number;
+  bookmarksOpen: boolean;
+  settingsOpen: boolean;
   onToggleFavorite: () => void;
   onToggleBookmark: () => void;
-  onOpenSettings: () => void;
+  onToggleBookmarks: () => void;
+  onToggleSettings: () => void;
 }
+
+const iconBtn =
+  'relative inline-flex items-center justify-center w-10 h-10 rounded-full text-ink-2 hover:bg-chip hover:text-ink transition-colors cursor-pointer aria-[expanded=true]:bg-chip aria-[expanded=true]:text-ink';
 
 export function ReaderToolbar({
   book,
-  currentPage,
-  coverLabel,
-  surfaceTheme,
+  pageLabel,
   isFavorite,
   isBookmarked,
+  bookmarkCount,
+  bookmarksOpen,
+  settingsOpen,
   onToggleFavorite,
   onToggleBookmark,
-  onOpenSettings,
+  onToggleBookmarks,
+  onToggleSettings,
 }: ReaderToolbarProps) {
-  const isDark = isDarkReaderSurface(surfaceTheme);
-
-  const pillClass = isDark
-    ? 'bg-[#272624] border-[#383634] text-[#FAF9F7] hover:bg-[#32302E]'
-    : 'bg-[#FFFFFF] border-[#E6E4E0] text-[#171717] hover:bg-[#F3F3F3]';
-
-  const iconBtnClass = isDark
-    ? 'text-[#A0A0A0] hover:bg-[#272624] hover:text-[#FAF9F7]'
-    : 'text-[#595959] hover:bg-[#F3F3F3] hover:text-[#171717]';
-
   return (
-    <header className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between gap-3 py-1">
-      <Link
-        to="/library"
-        className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 font-label text-xs font-medium transition-colors shrink-0 ${pillClass}`}
-      >
-        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Back to Library</span>
-        <span className="sm:hidden">Library</span>
-      </Link>
-
-      <p
-        className={`font-label text-xs sm:text-sm font-medium truncate text-center ${
-          isDark ? 'text-[#A0A0A0]' : 'text-[#595959]'
-        }`}
-      >
-        {book.title} ·{' '}
-        <span className="tabular-nums">
-          {coverLabel ? coverLabel : `Fol. ${toRoman(currentPage)}`}
-        </span>
-      </p>
-
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={onToggleFavorite}
-          aria-label={isFavorite ? 'Remove from favorites' : 'Mark as favorite'}
-          aria-pressed={isFavorite}
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer ${iconBtnClass}`}
+    <header className="sticky top-0 z-30 -mx-3 sm:-mx-6 px-2 sm:px-6 bg-paper/85 backdrop-blur-md">
+      <div className="max-w-5xl mx-auto h-14 sm:h-16 flex items-center gap-2">
+        <Link
+          to="/library"
+          aria-label="Back to library"
+          className="inline-flex items-center gap-1 h-10 pl-2 pr-2 sm:pr-4 rounded-full text-ink hover:bg-chip transition-colors shrink-0 font-label text-sm font-medium"
         >
-          <Heart
-            className={`w-4 h-4 ${
-              isFavorite ? 'text-[#B83B5E] fill-[#B83B5E]' : ''
-            }`}
-            aria-hidden="true"
-          />
-        </button>
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+          <span className="hidden sm:inline">Library</span>
+        </Link>
 
-        <button
-          type="button"
-          onClick={onToggleBookmark}
-          aria-label={isBookmarked ? 'Remove page bookmark' : 'Bookmark current folio'}
-          aria-pressed={isBookmarked}
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer ${iconBtnClass}`}
-        >
-          <Bookmark
-            className={`w-4 h-4 ${
-              isBookmarked ? 'text-[#B83B5E] fill-[#B83B5E]' : ''
-            }`}
-            aria-hidden="true"
-          />
-        </button>
+        <div className="flex-1 min-w-0 text-center px-1">
+          <p className="font-title text-sm font-semibold text-ink truncate">{book.title}</p>
+          <p className="font-label text-[11px] text-ink-3 tabular-nums truncate">{pageLabel}</p>
+        </div>
 
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          aria-label="Reading themes and settings"
-          className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer ${iconBtnClass}`}
-        >
-          <Settings className="w-4 h-4" aria-hidden="true" />
-        </button>
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={onToggleFavorite}
+            aria-label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+            aria-pressed={isFavorite}
+            className={`${iconBtn} hidden min-[400px]:inline-flex`}
+          >
+            <Heart className={`w-[18px] h-[18px] ${isFavorite ? 'text-accent fill-accent' : ''}`} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onToggleBookmark}
+            aria-label={isBookmarked ? 'Remove bookmark from this page' : 'Bookmark this page'}
+            aria-pressed={isBookmarked}
+            className={iconBtn}
+          >
+            {isBookmarked ? (
+              <BookmarkCheck className="w-[18px] h-[18px] text-accent fill-accent/20" aria-hidden="true" />
+            ) : (
+              <Bookmark className="w-[18px] h-[18px]" aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleBookmarks}
+            aria-label={`Saved bookmarks (${bookmarkCount})`}
+            aria-expanded={bookmarksOpen}
+            className={iconBtn}
+          >
+            <List className="w-[18px] h-[18px]" aria-hidden="true" />
+            {bookmarkCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-accent text-white font-label text-[10px] leading-4 tabular-nums">
+                {bookmarkCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleSettings}
+            aria-label="Reading settings"
+            aria-expanded={settingsOpen}
+            className={iconBtn}
+          >
+            <SlidersHorizontal className="w-[18px] h-[18px]" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </header>
   );

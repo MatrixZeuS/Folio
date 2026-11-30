@@ -1,42 +1,77 @@
-.env-soft-white {
-  background-color: #faf9f7;
-  color: #171717;
-}
-
-.env-pure-white {
-  background-color: #ffffff;
-  color: #171717;
-}
-
-.env-warm-paper {
-  background-color: #fbe5d6;
-  color: #3d2314;
-}
-
-.env-charcoal {
-  background-color: #272624;
-  color: #faf9f7;
-}
-
-.env-night-ink {
-  background-color: #171717;
-  color: #faf9f7;
-}
-
-/* Legacy environment class mappings */
+/* Reader surfaces re-declare the design tokens so every tokenised
+ * control inside the reader follows the chosen surface, independent of
+ * the app-wide light/dark theme. */
+.env-soft-white,
 .env-candlelit {
-  background-color: #faf9f7;
-  color: #171717;
+  --color-paper: #faf9f7;
+  --color-card: #ffffff;
+  --color-ink: #171717;
+  --color-ink-2: #595959;
+  --color-ink-3: #6e6e6e;
+  --color-on-ink: #ffffff;
+  --color-chip: #f3f2ef;
+  --color-chip-hover: #eae8e4;
+  --color-line: #e6e4e0;
+  --color-accent: #b83b5e;
+  color-scheme: light;
 }
-
+.env-pure-white,
 .env-conservatory {
-  background-color: #ffffff;
-  color: #171717;
+  --color-paper: #ffffff;
+  --color-card: #ffffff;
+  --color-ink: #171717;
+  --color-ink-2: #595959;
+  --color-ink-3: #6e6e6e;
+  --color-on-ink: #ffffff;
+  --color-chip: #f3f3f3;
+  --color-chip-hover: #eaeaea;
+  --color-line: #e8e8e8;
+  --color-accent: #b83b5e;
+  color-scheme: light;
 }
-
+.env-warm-paper {
+  --color-paper: #f6e7d7;
+  --color-card: #fdf6ee;
+  --color-ink: #3d2314;
+  --color-ink-2: #6b4a36;
+  --color-ink-3: #8a6a55;
+  --color-on-ink: #fdf6ee;
+  --color-chip: #efdcc8;
+  --color-chip-hover: #e6cfb8;
+  --color-line: #e3cdb6;
+  --color-accent: #a8324f;
+  color-scheme: light;
+}
+.env-charcoal {
+  --color-paper: #272624;
+  --color-card: #32302d;
+  --color-ink: #faf9f7;
+  --color-ink-2: #c8c3bc;
+  --color-ink-3: #9a958e;
+  --color-on-ink: #1c1b19;
+  --color-chip: #3a3835;
+  --color-chip-hover: #45423e;
+  --color-line: #43403c;
+  --color-accent: #e0708f;
+  color-scheme: dark;
+}
+.env-night-ink,
 .env-midnight {
-  background-color: #171717;
-  color: #faf9f7;
+  --color-paper: #121212;
+  --color-card: #1d1d1c;
+  --color-ink: #f2efea;
+  --color-ink-2: #b5b0a9;
+  --color-ink-3: #8a857e;
+  --color-on-ink: #141414;
+  --color-chip: #282725;
+  --color-chip-hover: #33312e;
+  --color-line: #2e2c2a;
+  --color-accent: #e0708f;
+  color-scheme: dark;
+}
+[class*='env-'] {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .spine-crease-overlay {
@@ -65,13 +100,17 @@
 }
 
 .folio-page-surface {
-  background-color: #f8f4ec;
+  background-color: #fbf9f4;
   color: #211810;
   user-select: none;
   isolation: isolate;
 }
 
 .folio-page-surface--pdf {
+  background-color: #fdfcf9;
+}
+
+[data-page-texture='vintage'] .folio-page-surface--pdf {
   background-color: #f9f5ee;
   background-image: radial-gradient(
     ellipse at 50% 45%,
@@ -92,30 +131,6 @@
   mix-blend-mode: multiply;
   position: relative;
   z-index: 1;
-}
-
-.folio-paper-texture {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 3;
-  mix-blend-mode: multiply;
-  background-image:
-    radial-gradient(
-      ellipse at 50% 48%,
-      transparent 58%,
-      rgba(140, 102, 40, 0.12) 86%,
-      rgba(92, 62, 24, 0.22) 100%
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(102, 94, 76, 0.025) 0px,
-      rgba(102, 94, 76, 0.025) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.31 0 0 0 0 0.18 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3Ccircle cx='28' cy='42' r='0.9' fill='rgba(102,94,76,0.18)'/%3E%3Ccircle cx='144' cy='76' r='1.1' fill='rgba(140,102,40,0.16)'/%3E%3Ccircle cx='88' cy='162' r='0.8' fill='rgba(102,94,76,0.18)'/%3E%3Ccircle cx='192' cy='188' r='1.0' fill='rgba(140,102,40,0.15)'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 4px, 220px 220px;
 }
 
 .env-night-ink .folio-page-surface,

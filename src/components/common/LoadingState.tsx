@@ -15,12 +15,12 @@ export function LoadingState({
       role="status"
       aria-live="polite"
     >
-      <div className="w-12 h-12 rounded-full bg-[#F3F3F3] border border-[#E6E4E0] flex items-center justify-center">
-        <BookOpen className="w-5 h-5 text-[#171717] animate-pulse" aria-hidden="true" />
+      <div className="w-12 h-12 rounded-full bg-chip border border-line flex items-center justify-center">
+        <BookOpen className="w-5 h-5 text-ink animate-pulse" aria-hidden="true" />
       </div>
       <div className="flex flex-col gap-1">
-        <p className="font-headline text-2xl font-semibold text-[#171717]">{message}</p>
-        <p className="font-body text-sm text-[#595959]">{submessage}</p>
+        <p className="font-headline text-2xl font-semibold text-ink">{message}</p>
+        <p className="font-body text-sm text-ink-2">{submessage}</p>
       </div>
     </div>
   );

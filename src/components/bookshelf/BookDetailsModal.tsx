@@ -58,16 +58,16 @@ export function BookDetailsModal({
       <div className="space-y-6">
         <section className="flex items-start justify-between gap-5">
           <div className="space-y-3 flex-1 min-w-0">
-            <h3 className="font-headline text-3xl sm:text-4xl font-semibold text-[#171717] leading-tight text-balance">
+            <h3 className="font-headline text-3xl sm:text-4xl font-semibold text-ink leading-tight text-balance">
               {leading ? `${leading} ` : ''}
-              <span className="text-[#B83B5E]">{accent}</span>
+              <span className="text-accent">{accent}</span>
             </h3>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-[#F4DDE4] text-[#3B1C26] px-3.5 py-1 font-label text-xs font-medium">
+              <span className="inline-flex items-center rounded-full bg-accent-soft text-on-accent-soft px-3.5 py-1 font-label text-xs font-medium">
                 {book.genre || (book.sourceType === 'pdf' ? 'Personal PDF' : 'Curated Folio')}
               </span>
               {book.publicationYear && (
-                <span className="inline-flex items-center rounded-full bg-[#F3F3F3] text-[#595959] px-3 py-1 font-mono text-xs tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-chip text-ink-2 px-3 py-1 font-mono text-xs tabular-nums">
                   {book.publicationYear}
                 </span>
               )}
@@ -79,27 +79,27 @@ export function BookDetailsModal({
         </section>
 
         <section className="space-y-1.5">
-          <h4 className="font-title text-base font-semibold text-[#171717]">
+          <h4 className="font-title text-base font-semibold text-ink">
             About This Book
           </h4>
-          <p className="font-body text-sm text-[#595959] leading-relaxed text-pretty">
+          <p className="font-body text-sm text-ink-2 leading-relaxed text-pretty">
             {book.description ||
               'A bound digital edition prepared for interactive page-turning and personal bookmarking.'}
           </p>
         </section>
 
         <section className="space-y-2.5">
-          <h4 className="font-title text-base font-semibold text-[#171717]">
+          <h4 className="font-title text-base font-semibold text-ink">
             Volume Highlights
           </h4>
           <ul className="space-y-2">
             {highlights.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <CheckCircle2
-                  className="w-4 h-4 text-[#B83B5E] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-accent shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <span className="font-body text-sm text-[#595959]">{item}</span>
+                <span className="font-body text-sm text-ink-2">{item}</span>
               </li>
             ))}
           </ul>
@@ -111,11 +111,11 @@ export function BookDetailsModal({
               type="button"
               onClick={() => onToggleFavorite(book.bookId)}
               aria-pressed={book.favorite}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F3F3F3] text-[#171717] px-5 py-3 font-label text-sm font-medium hover:bg-[#EAE8E4] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-chip text-ink px-5 py-3 font-label text-sm font-medium hover:bg-chip-hover transition-colors cursor-pointer"
             >
               <Heart
                 className={`w-4 h-4 ${
-                  book.favorite ? 'text-[#B83B5E] fill-[#B83B5E]' : 'text-[#595959]'
+                  book.favorite ? 'text-accent fill-accent' : 'text-ink-2'
                 }`}
                 aria-hidden="true"
               />
@@ -125,7 +125,7 @@ export function BookDetailsModal({
           <button
             type="button"
             onClick={() => onStartReading(book)}
-            className="inline-flex items-center justify-center rounded-full bg-[#171717] text-[#FFFFFF] px-10 py-3 font-label text-sm font-medium shadow-md hover:opacity-90 transition-opacity cursor-pointer"
+            className="inline-flex items-center justify-center rounded-full bg-ink text-on-ink px-10 py-3 font-label text-sm font-medium shadow-md hover:opacity-90 transition-opacity cursor-pointer"
           >
             Start Reading
           </button>

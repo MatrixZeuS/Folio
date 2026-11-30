@@ -6,9 +6,12 @@ import { Bookshelf } from '../components/bookshelf/Bookshelf';
 import { CollectionTabs } from '../components/bookshelf/CollectionTabs';
 import { SearchToolbar } from '../components/bookshelf/SearchToolbar';
 import { LoadingState } from '../components/common/LoadingState';
+import { PageHeader } from '../components/common/PageHeader';
+import { bookProgress } from '../components/bookshelf/BookCard';
+import { Play } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import type { BookRecord, CollectionFilter, SortOption } from '../types/book';
-import { filterAndSortBooks, toRoman } from '../utils/libraryLogic';
+import { filterAndSortBooks } from '../utils/libraryLogic';
 
 interface LibraryPageProps {
   books: BookRecord[];
@@ -55,59 +58,54 @@ export function LibraryPage({
   );
 
   return (
-    <div className="flex flex-col gap-9">
-      {/* Centered Editorial Heading */}
-      <header className="text-center space-y-1 pt-1">
-        <p className="font-body text-sm text-[#595959]">
-          Personal Library · {user?.displayName || 'Scholar'}
-        </p>
-        <h1 className="font-headline text-4xl sm:text-5xl uppercase tracking-wide font-semibold text-[#171717]">
-          My Favourite Books
-        </h1>
-      </header>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        kicker={`${user?.displayName || 'Scholar'}'s library`}
+        title="Your Bookshelf"
+        description="Every volume you've collected — curated editions and your own bound PDFs."
+      />
 
-      {/* Continue Reading Shelf */}
+      {/* Continue Reading */}
       {!loading && continueReadingBooks.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-title text-lg sm:text-xl font-semibold text-[#171717]">
-              Continue Reading
+        <section aria-labelledby="continue-heading" className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="continue-heading" className="font-title text-lg font-semibold text-ink">
+              Continue reading
             </h2>
-            <span className="font-label text-xs font-medium text-[#6E6E6E] tabular-nums">
-              {continueReadingBooks.length} active{' '}
-              {continueReadingBooks.length === 1 ? 'volume' : 'volumes'}
+            <span className="font-label text-xs text-ink-3 tabular-nums">
+              {continueReadingBooks.length} in progress
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div className="flex gap-3 overflow-x-auto no-scrollbar scroll-row -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
             {continueReadingBooks.map((book) => {
-              const pct =
-                book.totalPages > 0
-                  ? Math.min(
-                      100,
-                      Math.round((book.highestPageReached / book.totalPages) * 100)
-                    )
-                  : 0;
+              const pct = bookProgress(book);
               return (
                 <Link
                   key={`continue-${book.bookId}`}
                   to={`/reader/${book.bookId}`}
-                  className="rounded-2xl bg-[#FFFFFF] p-4 shadow-sm border border-[#E6E4E0]/70 flex items-center gap-4 hover:shadow-md transition-shadow"
+                  className="group w-[78%] min-[480px]:w-[60%] sm:w-auto shrink-0 rounded-2xl bg-card p-3.5 shadow-card border border-line/70 flex items-center gap-4 hover:border-ink-3/40 transition-colors"
                 >
-                  <div className="w-16 shrink-0">
-                    <BookCover book={book} className="aspect-[2/3] shadow-sm" />
+                  <div className="w-14 shrink-0">
+                    <BookCover book={book} className="aspect-[2/3]" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-title text-base font-semibold text-[#171717] line-clamp-1">
+                  <div className="min-w-0 flex-1 flex flex-col gap-1">
+                    <h3 className="font-title text-sm font-semibold text-ink line-clamp-1 group-hover:text-accent transition-colors">
                       {book.title}
                     </h3>
-                    <p className="font-body text-xs text-[#595959] truncate mb-1.5">
-                      {book.author}
-                    </p>
-                    <p className="font-label text-xs font-medium text-[#B83B5E] tabular-nums">
-                      Folio {toRoman(book.currentPage || 1)} · {pct}% read
-                    </p>
+                    <p className="font-body text-xs text-ink-2 truncate">{book.author}</p>
+                    <div className="flex items-center gap-2 pt-1.5">
+                      <div className="h-1 flex-1 rounded-full bg-chip-hover overflow-hidden">
+                        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+                      </div>
+                      <span className="font-label text-[11px] tabular-nums text-ink-3">
+                        p.{book.currentPage || 1}
+                      </span>
+                    </div>
                   </div>
+                  <span className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full bg-chip text-ink group-hover:bg-ink group-hover:text-on-ink transition-colors shrink-0">
+                    <Play className="w-3.5 h-3.5 translate-x-px" aria-hidden="true" />
+                  </span>
                 </Link>
               );
             })}
@@ -115,27 +113,18 @@ export function LibraryPage({
         </section>
       )}
 
-      {/* Filter Pills & Search */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <CollectionTabs
-          activeFilter={filter}
-          onSelectFilter={setFilter}
-          counts={counts}
-        />
-        <div className="w-full xl:w-[440px] shrink-0">
-          <SearchToolbar
-            query={query}
-            onQueryChange={setQuery}
-            sort={sort}
-            onSortChange={setSort}
-          />
+      {/* Filters & Search */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sticky top-16 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-3 bg-paper/85 backdrop-blur-md lg:static lg:bg-transparent lg:backdrop-blur-none lg:py-0">
+        <CollectionTabs activeFilter={filter} onSelectFilter={setFilter} counts={counts} />
+        <div className="w-full lg:w-[400px] shrink-0">
+          <SearchToolbar query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} />
         </div>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-2xl bg-[#FFF5F5] border border-[#E6E4E0] p-4 font-body text-sm text-[#BA1A1A]"
+          className="rounded-2xl bg-danger-soft p-4 font-body text-sm text-danger"
         >
           {error}
         </div>
@@ -150,22 +139,22 @@ export function LibraryPage({
           onOpenDetails={(book) => setSelectedBook(book)}
           emptyTitle={
             filter === 'personal'
-              ? 'No Personal PDFs Uploaded Yet'
+              ? 'No PDFs yet'
               : filter === 'favorites'
-                ? 'No Favorite Books Marked'
-                : 'No Volumes Match Your Search'
+                ? 'No favourites yet'
+                : 'Nothing matches your search'
           }
           emptyDescription={
             filter === 'personal'
-              ? 'Upload a PDF document to bind it into a digital folio with realistic page turning.'
-              : 'Try clearing your search query or switching bookshelf filters.'
+              ? 'Upload a PDF to bind it into a folio with realistic page turning.'
+              : filter === 'favorites' ? 'Tap the heart on any book to keep it here.' : 'Try a different search or switch filters.'
           }
           emptyAction={
             filter === 'personal' ? (
               <button
                 type="button"
                 onClick={onOpenUpload}
-                className="px-6 py-2.5 rounded-full bg-[#171717] text-[#FFFFFF] font-label text-sm font-medium hover:opacity-90 cursor-pointer"
+                className="px-6 py-2.5 rounded-full bg-ink text-on-ink font-label text-sm font-medium hover:opacity-90 cursor-pointer"
               >
                 Add Your First PDF
               </button>

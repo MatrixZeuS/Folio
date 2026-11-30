@@ -41,8 +41,8 @@ export function DropZone({
         }}
         className={`rounded-2xl border border-dashed p-5 text-center space-y-2.5 transition-colors ${
           dragging
-            ? 'border-[#171717] bg-[#F3F3F3]'
-            : 'border-[#6E6E6E]/60 bg-[#FAF9F7]'
+            ? 'border-ink bg-chip'
+            : 'border-ink-3/60 bg-paper'
         }`}
       >
         <input
@@ -53,14 +53,14 @@ export function DropZone({
           className="sr-only"
           onChange={(e) => handleFiles(e.target.files)}
         />
-        <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#FFFFFF] shadow-sm text-[#171717] border border-[#E6E4E0]">
+        <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-card shadow-sm text-ink border border-line">
           <FileUp className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
-          <p className="font-title text-sm font-semibold text-[#171717]">
+          <p className="font-title text-sm font-semibold text-ink">
             {inspecting ? 'Inspecting PDF...' : 'Upload PDF'}
           </p>
-          <p className="font-body text-xs text-[#595959] truncate px-2 tabular-nums">
+          <p className="font-body text-xs text-ink-2 truncate px-2 tabular-nums">
             {stagedFile
               ? `${stagedFile.name} · ${formatFileSize(stagedFile.size)}${
                   pageCount !== null ? ` · ${pageCount} pages` : ''
@@ -71,7 +71,7 @@ export function DropZone({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center justify-center rounded-full bg-[#FFFFFF] border border-[#E6E4E0] px-4 py-1.5 font-label text-xs font-medium text-[#171717] cursor-pointer hover:bg-[#F3F3F3] transition-colors"
+          className="inline-flex items-center justify-center rounded-full bg-card border border-line px-4 py-1.5 font-label text-xs font-medium text-ink cursor-pointer hover:bg-chip transition-colors"
         >
           Browse files
         </button>
@@ -80,7 +80,7 @@ export function DropZone({
       {error && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-[#FFF5F5] border border-[#E6E4E0] text-[#BA1A1A] font-body text-xs"
+          className="p-3 rounded-xl bg-danger-soft border border-line text-danger font-body text-xs"
         >
           {error}
         </div>

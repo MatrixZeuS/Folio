@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAmbientSettings } from '../../hooks/useAmbientSettings';
+import { useAppearance } from '../../hooks/useAppearance';
 import { useAuth } from '../../hooks/useAuth';
 import { useBookmarks } from '../../hooks/useBookmarks';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useReadingProgress } from '../../hooks/useReadingProgress';
 import type { BookRecord } from '../../types/book';
 import { toRoman } from '../../utils/libraryLogic';
 import { readJsonStorage, writeJsonStorage } from '../../utils/storageHelpers';
+import { BookmarksPanel } from './BookmarksPanel';
 import { FlipBook, type FlipBookHandle } from './FlipBook';
-import { PageScrubber } from './PageScrubber';
-import { ReaderControls } from './ReaderControls';
+import { ReaderBottomBar } from './ReaderBottomBar';
+import { ReaderSettingsPanel } from './ReaderSettingsPanel';
 import { ReaderToolbar } from './ReaderToolbar';
 import {
   defaultSurfaceForEnvironment,
   environmentForSurface,
-  isDarkReaderSurface,
   ReadingEnvironment,
   type ReaderSurfaceTheme,
 } from './ReadingEnvironment';
-import { RibbonBookmark } from './RibbonBookmark';
 
 interface BookReaderProps {
   book: BookRecord;
@@ -28,8 +29,9 @@ interface BookReaderProps {
 
 const SINGLE_PAGE_PDF_KEY = 'af_reader_single_page_pdf';
 const SINGLE_PAGE_CURATED_KEY = 'af_reader_single_page_curated';
-const PAPER_TEXTURE_KEY = 'af_reader_paper_texture';
 const READER_SURFACE_KEY = 'af_reader_surface';
+
+type Panel = 'none' | 'settings' | 'bookmarks';
 
 export function BookReader({
   book,
@@ -38,72 +40,63 @@ export function BookReader({
   onBookProgressPatched,
 }: BookReaderProps) {
   const { user } = useAuth();
-  const { preferences, setEnvironment, setSoundEnabled } = useAmbientSettings();
+  const { preferences, setEnvironment, setSoundEnabled, setPageTurnPhysics } = useAmbientSettings();
+  const { appearance, update: updateAppearance } = useAppearance();
   const { bookmarks, saveBookmark, removeBookmark } = useBookmarks(book.bookId);
   const { recordPagesViewed } = useReadingProgress(allBooks);
+  const isNarrow = useMediaQuery('(max-width: 767px)');
 
   const flipBookRef = useRef<FlipBookHandle | null>(null);
   const latestBookRef = useRef(book);
   latestBookRef.current = book;
 
   const isPdf = book.sourceType === 'pdf';
+  const singlePageKey = isPdf ? SINGLE_PAGE_PDF_KEY : SINGLE_PAGE_CURATED_KEY;
 
-  const [currentFolio, setCurrentFolio] = useState(
-    Math.max(1, book.currentPage || 1)
-  );
+  const [currentFolio, setCurrentFolio] = useState(Math.max(1, book.currentPage || 1));
   const [isFrontCover, setIsFrontCover] = useState(false);
   const [isBackCover, setIsBackCover] = useState(false);
-  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(
-    isPdf ? 'portrait' : 'landscape'
-  );
+  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(isPdf ? 'portrait' : 'landscape');
   const [zoomed, setZoomed] = useState(preferences.defaultZoom > 1);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [panel, setPanel] = useState<Panel>('none');
 
-  const [surfaceTheme, setSurfaceTheme] = useState<ReaderSurfaceTheme>(() =>
-    readJsonStorage<ReaderSurfaceTheme>(
-      READER_SURFACE_KEY,
-      defaultSurfaceForEnvironment(preferences.environment)
-    )
-  );
+  // Use the exact surface last picked in the reader, unless the default
+  // environment was changed in Settings since then.
+  const [surfaceTheme, setSurfaceTheme] = useState<ReaderSurfaceTheme>(() => {
+    const stored = readJsonStorage<ReaderSurfaceTheme | null>(READER_SURFACE_KEY, null);
+    return stored && environmentForSurface(stored) === preferences.environment
+      ? stored
+      : defaultSurfaceForEnvironment(preferences.environment);
+  });
 
-  const [singlePage, setSinglePage] = useState<boolean>(() =>
-    readJsonStorage<boolean>(
-      isPdf ? SINGLE_PAGE_PDF_KEY : SINGLE_PAGE_CURATED_KEY,
-      isPdf
-    )
+  const [singlePagePref, setSinglePagePref] = useState<boolean>(() =>
+    readJsonStorage<boolean>(singlePageKey, isPdf)
   );
-  const [paperTexture, setPaperTexture] = useState<boolean>(() =>
-    readJsonStorage<boolean>(PAPER_TEXTURE_KEY, true)
-  );
+  // Phones always render a single page (StPageFlip portrait mode); forcing
+  // "single" geometry there would overflow the viewport.
+  const singlePage = isNarrow ? false : singlePagePref;
 
-  // Sync default layout when navigating between curated and PDF books
   useEffect(() => {
-    setSinglePage(
-      readJsonStorage<boolean>(
-        book.sourceType === 'pdf'
-          ? SINGLE_PAGE_PDF_KEY
-          : SINGLE_PAGE_CURATED_KEY,
-        book.sourceType === 'pdf'
-      )
-    );
-  }, [book.bookId, book.sourceType]);
+    setSinglePagePref(readJsonStorage<boolean>(singlePageKey, isPdf));
+  }, [book.bookId, singlePageKey, isPdf]);
 
-  // Keyboard navigation (Left/Right arrows)
+  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key === 'ArrowRight') {
+      if (panel !== 'none') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault();
         flipBookRef.current?.flipNext();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
         e.preventDefault();
         flipBookRef.current?.flipPrev();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [panel]);
 
   const handleFlipIndexChange = useCallback(
     async (info: {
@@ -120,13 +113,8 @@ export function BookReader({
       setOrientation(info.orientation);
 
       if (info.visiblePages.length > 0) {
-        const res = await recordPagesViewed(
-          latestBookRef.current,
-          info.visiblePages
-        );
-        if (res?.updatedBook) {
-          onBookProgressPatched(res.updatedBook);
-        }
+        const res = await recordPagesViewed(latestBookRef.current, info.visiblePages);
+        if (res?.updatedBook) onBookProgressPatched(res.updatedBook);
       }
     },
     [recordPagesViewed, onBookProgressPatched]
@@ -138,160 +126,130 @@ export function BookReader({
     if (currentBookmark) {
       await removeBookmark(currentBookmark.bookmarkId);
     } else {
-      await saveBookmark(
-        book.bookId,
-        currentFolio,
-        `Folio ${toRoman(currentFolio)}`
-      );
+      await saveBookmark(book.bookId, currentFolio, `Page ${currentFolio} · Fol. ${toRoman(currentFolio)}`);
     }
   };
 
-  const handleSelectSurfaceTheme = async (nextTheme: ReaderSurfaceTheme) => {
-    setSurfaceTheme(nextTheme);
-    writeJsonStorage(READER_SURFACE_KEY, nextTheme);
-    await setEnvironment(environmentForSurface(nextTheme));
+  const handleSelectSurface = async (next: ReaderSurfaceTheme) => {
+    setSurfaceTheme(next);
+    writeJsonStorage(READER_SURFACE_KEY, next);
+    await setEnvironment(environmentForSurface(next));
   };
 
   const handleSetSinglePage = (next: boolean) => {
-    setSinglePage(next);
-    writeJsonStorage(
-      book.sourceType === 'pdf'
-        ? SINGLE_PAGE_PDF_KEY
-        : SINGLE_PAGE_CURATED_KEY,
-      next
-    );
+    setSinglePagePref(next);
+    writeJsonStorage(singlePageKey, next);
   };
 
-  const handleTogglePaperTexture = () => {
-    setPaperTexture((prev) => {
-      const next = !prev;
-      writeJsonStorage(PAPER_TEXTURE_KEY, next);
-      return next;
-    });
-  };
-
-  const coverLabel = isFrontCover
-    ? 'Front Cover'
+  const pageLabel = isFrontCover
+    ? 'Front cover'
     : isBackCover
-      ? 'Back Cover'
-      : null;
+      ? 'Back cover'
+      : orientation === 'landscape' && !singlePage && currentFolio < book.totalPages
+        ? `Pages ${currentFolio}–${currentFolio + 1} of ${book.totalPages}`
+        : `Page ${currentFolio} of ${book.totalPages}`;
 
-  const zoomScale = zoomed
-    ? preferences.defaultZoom >= 1.5
-      ? 1.35
-      : 1.22
-    : 1;
-
-  const showSpreadSpine =
-    !singlePage && orientation === 'landscape' && !isFrontCover && !isBackCover;
-
-  const isDark = isDarkReaderSurface(surfaceTheme);
+  const zoomScale = zoomed ? (preferences.defaultZoom >= 1.5 ? 1.35 : 1.22) : 1;
+  const showSpreadSpine = !singlePage && orientation === 'landscape' && !isFrontCover && !isBackCover;
+  const togglePanel = (p: Panel) => setPanel((cur) => (cur === p ? 'none' : p));
 
   return (
     <ReadingEnvironment surfaceTheme={surfaceTheme}>
       <ReaderToolbar
         book={book}
-        currentPage={currentFolio}
-        coverLabel={coverLabel}
-        surfaceTheme={surfaceTheme}
+        pageLabel={pageLabel}
         isFavorite={book.favorite}
         isBookmarked={Boolean(currentBookmark)}
+        bookmarkCount={bookmarks.length}
+        bookmarksOpen={panel === 'bookmarks'}
+        settingsOpen={panel === 'settings'}
         onToggleFavorite={() => void onToggleFavorite(book.bookId)}
         onToggleBookmark={() => void handleToggleBookmark()}
-        onOpenSettings={() => setSettingsOpen((o) => !o)}
+        onToggleBookmarks={() => togglePanel('bookmarks')}
+        onToggleSettings={() => togglePanel('settings')}
       />
 
-      <main className="relative z-10 w-full flex-1 flex flex-col items-center justify-center gap-3 my-1">
+      <main className="relative w-full flex-1 flex flex-col items-center justify-center py-3 sm:py-6">
         <section
-          aria-label="Open Book Reader"
-          className={`relative w-full transition-transform duration-300 origin-top ${
-            singlePage ? 'max-w-[560px]' : 'max-w-[1040px]'
-          } ${zoomed ? 'overflow-x-auto py-3' : ''}`}
+          aria-label={`Reading ${book.title}`}
+          className={`relative w-full mx-auto ${singlePage ? 'max-w-[600px]' : 'max-w-[1080px]'} ${
+            zoomed ? 'overflow-x-auto' : ''
+          }`}
         >
           <div
-            className={`relative rounded-xl border p-2 sm:p-3.5 shadow-lg transition-transform duration-300 mx-auto ${
-              isDark
-                ? 'bg-[#272624] border-[#383634]'
-                : 'bg-[#FFFFFF] border-[#E6E4E0]/80'
-            }`}
+            className="relative mx-auto sm:rounded-2xl sm:bg-card sm:border sm:border-line/80 sm:p-3 sm:shadow-card transition-transform duration-300"
             style={{
-              transform: `scale(${zoomScale})`,
+              transform: zoomScale !== 1 ? `scale(${zoomScale})` : undefined,
               transformOrigin: 'top center',
-              marginBottom: zoomed ? '140px' : '0px',
+              marginBottom: zoomed ? '140px' : undefined,
             }}
           >
-            {/* Crimson/Rose Ribbon Bookmark */}
-            <RibbonBookmark
-              currentPage={currentFolio}
-              bookmarks={bookmarks}
-              onSaveBookmark={async (pageNum, label) => {
-                await saveBookmark(book.bookId, pageNum, label);
-              }}
-              onRemoveBookmark={removeBookmark}
-              onJumpToPage={(pageNum) => flipBookRef.current?.goToFolio(pageNum)}
-            />
-
-            {/* Inner FlipBook Stage */}
-            <div className="relative rounded-lg overflow-hidden flex items-stretch">
-              <div className="relative flex-1 min-w-0">
-                <FlipBook
-                  ref={flipBookRef}
-                  book={book}
-                  ownerId={book.ownerId || user?.uid || 'guest'}
-                  initialFolio={book.currentPage || 1}
-                  zoom={zoomed ? 1.5 : 1}
-                  singlePage={singlePage}
-                  paperTexture={paperTexture}
-                  pageTurnPhysics={preferences.pageTurnPhysics}
-                  onFlipIndexChange={handleFlipIndexChange}
+            <div className="relative rounded-lg overflow-hidden shadow-[0_12px_32px_-14px_rgba(0,0,0,0.45)] sm:shadow-none">
+              <FlipBook
+                ref={flipBookRef}
+                book={book}
+                ownerId={book.ownerId || user?.uid || 'guest'}
+                initialFolio={book.currentPage || 1}
+                zoom={zoomed ? 1.5 : 1}
+                singlePage={singlePage}
+                pageTexture={appearance.pageTexture}
+                textureIntensity={appearance.pageTextureIntensity}
+                pageTurnPhysics={preferences.pageTurnPhysics}
+                onFlipIndexChange={handleFlipIndexChange}
+              />
+              {showSpreadSpine && (
+                <div
+                  className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 spine-crease-overlay pointer-events-none z-10"
+                  aria-hidden="true"
                 />
-
-                {/* Subtle central spine gutter shadow in two-page spread view */}
-                {showSpreadSpine && (
-                  <div
-                    className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 spine-crease-overlay pointer-events-none z-10"
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
+              )}
             </div>
           </div>
         </section>
-
-        <PageScrubber
-          currentPage={currentFolio}
-          totalPages={book.totalPages}
-          coverLabel={coverLabel}
-          canPrev={!isFrontCover}
-          canNext={!isBackCover}
-          surfaceTheme={surfaceTheme}
-          onPrev={() => flipBookRef.current?.flipPrev()}
-          onNext={() => flipBookRef.current?.flipNext()}
-          onSelectPage={(p) => flipBookRef.current?.goToFolio(p)}
-        />
+        <p className="hidden md:block mt-4 font-label text-[11px] text-ink-3">
+          Tip: use ← → keys or drag a page corner to turn
+        </p>
       </main>
 
-      <ReaderControls
+      <ReaderBottomBar
         currentPage={currentFolio}
         totalPages={book.totalPages}
         canPrev={!isFrontCover}
         canNext={!isBackCover}
-        zoomed={zoomed}
-        singlePage={singlePage}
-        paperTexture={paperTexture}
-        showPaperTextureToggle={isPdf}
-        soundEnabled={preferences.soundEnabled}
-        surfaceTheme={surfaceTheme}
-        settingsOpen={settingsOpen}
-        onToggleSettings={() => setSettingsOpen((o) => !o)}
-        onCloseSettings={() => setSettingsOpen(false)}
         onPrev={() => flipBookRef.current?.flipPrev()}
         onNext={() => flipBookRef.current?.flipNext()}
-        onSetZoom={(nextZoom) => setZoomed(nextZoom)}
+        onSelectPage={(p) => flipBookRef.current?.goToFolio(p)}
+      />
+
+      <ReaderSettingsPanel
+        open={panel === 'settings'}
+        onClose={() => setPanel('none')}
+        isNarrow={isNarrow}
+        singlePage={singlePagePref}
         onSetSinglePage={handleSetSinglePage}
-        onTogglePaperTexture={handleTogglePaperTexture}
-        onSelectSurfaceTheme={(theme) => void handleSelectSurfaceTheme(theme)}
+        surfaceTheme={surfaceTheme}
+        onSelectSurface={(t) => void handleSelectSurface(t)}
+        pageTexture={appearance.pageTexture}
+        onSelectTexture={(t) => updateAppearance({ pageTexture: t })}
+        textureIntensity={appearance.pageTextureIntensity}
+        onTextureIntensity={(v) => updateAppearance({ pageTextureIntensity: v })}
+        zoomed={zoomed}
+        onSetZoom={setZoomed}
+        soundEnabled={preferences.soundEnabled}
         onToggleSound={() => void setSoundEnabled(!preferences.soundEnabled)}
+        pageTurnPhysics={preferences.pageTurnPhysics}
+        onTogglePhysics={() => void setPageTurnPhysics(!preferences.pageTurnPhysics)}
+      />
+
+      <BookmarksPanel
+        open={panel === 'bookmarks'}
+        onClose={() => setPanel('none')}
+        currentPage={currentFolio}
+        bookmarks={bookmarks}
+        isCurrentBookmarked={Boolean(currentBookmark)}
+        onToggleCurrent={() => void handleToggleBookmark()}
+        onRemove={(id) => void removeBookmark(id)}
+        onJump={(p) => flipBookRef.current?.goToFolio(p)}
       />
     </ReadingEnvironment>
   );

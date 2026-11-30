@@ -41,7 +41,7 @@ export function BookCover({ book, className = 'aspect-[2/3]' }: BookCoverProps) 
   if (book.sourceType === 'pdf' && book.coverImage) {
     return (
       <div
-        className={`relative w-full ${className} rounded-[6px] bg-[#FAF9F7] border border-[#E6E4E0] shadow-md overflow-hidden`}
+        className={`relative w-full ${className} rounded-[6px] bg-paper border border-line shadow-md overflow-hidden`}
       >
         <img
           src={book.coverImage}
@@ -58,7 +58,7 @@ export function BookCover({ book, className = 'aspect-[2/3]' }: BookCoverProps) 
 
   return (
     <div
-      className={`relative w-full ${className} rounded-[6px] overflow-hidden shadow-md bg-[#F3F3F3]`}
+      className={`relative w-full ${className} rounded-[6px] overflow-hidden shadow-md bg-chip`}
     >
       {generatedCover ? (
         <img
@@ -70,7 +70,7 @@ export function BookCover({ book, className = 'aspect-[2/3]' }: BookCoverProps) 
         <div
           className={`w-full h-full ${FALLBACK_BG[book.coverColor]} flex items-center justify-center p-4 text-center`}
         >
-          <span className="font-headline italic text-lg text-[#FAF9F7]">
+          <span className="font-headline italic text-lg text-paper">
             {book.title}
           </span>
         </div>
