@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkCheck, ChevronLeft, Heart, List, SlidersHorizontal } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ChevronLeft, Heart, List, Maximize, Minimize, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { BookRecord } from '../../types/book';
 
@@ -10,6 +10,10 @@ interface ReaderToolbarProps {
   bookmarkCount: number;
   bookmarksOpen: boolean;
   settingsOpen: boolean;
+  progress: number;
+  canFullscreen: boolean;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   onToggleFavorite: () => void;
   onToggleBookmark: () => void;
   onToggleBookmarks: () => void;
@@ -27,6 +31,10 @@ export function ReaderToolbar({
   bookmarkCount,
   bookmarksOpen,
   settingsOpen,
+  progress,
+  canFullscreen,
+  isFullscreen,
+  onToggleFullscreen,
   onToggleFavorite,
   onToggleBookmark,
   onToggleBookmarks,
@@ -95,7 +103,34 @@ export function ReaderToolbar({
           >
             <SlidersHorizontal className="w-[18px] h-[18px]" aria-hidden="true" />
           </button>
+          {canFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              aria-label={isFullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
+              className={iconBtn}
+            >
+              {isFullscreen ? (
+                <Minimize className="w-[18px] h-[18px]" aria-hidden="true" />
+              ) : (
+                <Maximize className="w-[18px] h-[18px]" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
+      </div>
+      {/* Reading progress */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-[3px] bg-line/70"
+        role="progressbar"
+        aria-label="Reading progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress)}
+      >
+        <div className="h-full bg-accent transition-[width] duration-300 ease-out" style={{ width: `${progress}%` }} />
       </div>
     </header>
   );

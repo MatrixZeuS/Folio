@@ -77,7 +77,7 @@ service cloud.firestore {
         && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
         && (!('publicationYear' in data) || (data.publicationYear is string && data.publicationYear.size() <= 20))
         && (!('genre' in data) || (data.genre is string && data.genre.size() <= 80))
-        && data.sourceType in ['curated', 'pdf']
+        && data.sourceType in ['curated', 'pdf', 'cbz']
         && data.coverColor in ['navy', 'forest', 'oxblood', 'espresso']
         && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 250000))
         && data.totalPages is number && data.totalPages >= 1 && data.totalPages <= 10000

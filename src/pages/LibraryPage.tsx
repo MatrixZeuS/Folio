@@ -11,7 +11,7 @@ import { bookProgress } from '../components/bookshelf/BookCard';
 import { Play } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import type { BookRecord, CollectionFilter, SortOption } from '../types/book';
-import { filterAndSortBooks } from '../utils/libraryLogic';
+import { filterAndSortBooks, isUploadedBook } from '../utils/libraryLogic';
 
 interface LibraryPageProps {
   books: BookRecord[];
@@ -39,7 +39,7 @@ export function LibraryPage({
     () => ({
       all: books.length,
       curated: books.filter((b) => b.sourceType === 'curated').length,
-      personal: books.filter((b) => b.sourceType === 'pdf').length,
+      personal: books.filter(isUploadedBook).length,
       favorites: books.filter((b) => b.favorite).length,
     }),
     [books]
@@ -139,14 +139,14 @@ export function LibraryPage({
           onOpenDetails={(book) => setSelectedBook(book)}
           emptyTitle={
             filter === 'personal'
-              ? 'No PDFs yet'
+              ? 'No uploads yet'
               : filter === 'favorites'
                 ? 'No favourites yet'
                 : 'Nothing matches your search'
           }
           emptyDescription={
             filter === 'personal'
-              ? 'Upload a PDF to bind it into a folio with realistic page turning.'
+              ? 'Upload a PDF or a comic (.cbz) to read it with realistic page turning.'
               : filter === 'favorites' ? 'Tap the heart on any book to keep it here.' : 'Try a different search or switch filters.'
           }
           emptyAction={
@@ -156,7 +156,7 @@ export function LibraryPage({
                 onClick={onOpenUpload}
                 className="px-6 py-2.5 rounded-full bg-ink text-on-ink font-label text-sm font-medium hover:opacity-90 cursor-pointer"
               >
-                Add Your First PDF
+                Upload a file
               </button>
             ) : undefined
           }

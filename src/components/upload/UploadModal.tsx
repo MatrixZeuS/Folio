@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { inspectUploadedPdf } from '../../services/pdfService';
+import { inspectUploadedFile } from '../../services/pdfService';
 import type { BookRecord, CoverColor, PdfUploadMetadata } from '../../types/book';
 import { Modal } from '../common/Modal';
 import { CoverCustomizer } from './CoverCustomizer';
@@ -15,6 +15,7 @@ interface UploadModalProps {
     pageCount: number;
     previewDataUrl: string;
     metadata: PdfUploadMetadata;
+    format?: 'pdf' | 'cbz';
     onProgress?: (pct: number) => void;
   }) => Promise<BookRecord>;
 }
@@ -25,6 +26,7 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
   const [stagedFile, setStagedFile] = useState<File | null>(null);
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
+  const [format, setFormat] = useState<'pdf' | 'cbz'>('pdf');
   const [previewDataUrl, setPreviewDataUrl] = useState('');
   const [inspecting, setInspecting] = useState(false);
 
@@ -62,14 +64,15 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
     setError(null);
     setInspecting(true);
     try {
-      const result = await inspectUploadedPdf(file);
+      const result = await inspectUploadedFile(file);
       setStagedFile(file);
+      setFormat(result.format);
       setPdfBytes(result.bytes);
       setPageCount(result.pageCount);
       setPreviewDataUrl(result.previewDataUrl);
 
       if (!title.trim()) {
-        const cleanTitle = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+        const cleanTitle = file.name.replace(/\.(pdf|cbz)$/i, '').replace(/[_-]+/g, ' ');
         setTitle(cleanTitle);
       }
       if (!author.trim()) {
@@ -83,7 +86,7 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to parse the selected PDF manuscript.'
+          : 'Unable to read the selected file.'
       );
     } finally {
       setInspecting(false);
@@ -95,7 +98,7 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
     setError(null);
 
     if (!stagedFile || !pdfBytes || !pageCount) {
-      setError('Please select a valid PDF manuscript first.');
+      setError('Please choose a PDF or CBZ file first.');
       return;
     }
 
@@ -113,6 +116,7 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
           description,
           coverColor,
         },
+        format,
         onProgress: (pct) => setUploadProgress(pct),
       });
       resetState();
@@ -132,7 +136,7 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
       open={open}
       onClose={handleClose}
       title="Add Books"
-      subtitle="Upload a personal PDF edition to your shelf"
+      subtitle="Upload a PDF or a comic (.cbz) to your shelf"
       maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>

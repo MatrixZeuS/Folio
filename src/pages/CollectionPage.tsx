@@ -10,6 +10,7 @@ import { SegmentedTabs } from '../components/common/SegmentedTabs';
 import { bookProgress } from '../components/bookshelf/BookCard';
 import { CoverCustomizer } from '../components/upload/CoverCustomizer';
 import type { BookRecord, CoverColor } from '../types/book';
+import { isUploadedBook } from '../utils/libraryLogic';
 
 interface CollectionPageProps {
   books: BookRecord[];
@@ -50,7 +51,7 @@ export function CollectionPage({
   const [deleteBusy, setDeleteBusy] = useState(false);
 
   const filteredBooks = useMemo(() => {
-    if (tab === 'pdf') return books.filter((b) => b.sourceType === 'pdf');
+    if (tab === 'pdf') return books.filter(isUploadedBook);
     if (tab === 'favorites') return books.filter((b) => b.favorite);
     return books;
   }, [books, tab]);
@@ -115,7 +116,7 @@ export function CollectionPage({
         onChange={setTab}
         items={[
           { id: 'all', label: 'All volumes', count: books.length },
-          { id: 'pdf', label: 'Uploaded PDFs', count: books.filter((b) => b.sourceType === 'pdf').length },
+          { id: 'pdf', label: 'Uploads', count: books.filter(isUploadedBook).length },
           { id: 'favorites', label: 'Favourites', count: books.filter((b) => b.favorite).length },
         ]}
       />
@@ -127,7 +128,7 @@ export function CollectionPage({
           title="Nothing here yet"
           description={
             tab === 'pdf'
-              ? 'Upload your own PDF manuscript to curate your private collection.'
+              ? 'Upload a PDF or a comic (.cbz) to start your private collection.'
               : 'Mark favorite volumes with the heart button or upload a new manuscript.'
           }
           action={
@@ -137,7 +138,7 @@ export function CollectionPage({
                 onClick={onOpenUpload}
                 className="px-6 py-2.5 rounded-full bg-ink text-on-ink font-label text-sm font-medium hover:opacity-90 cursor-pointer"
               >
-                Add New PDF
+                Upload a file
               </button>
             ) : undefined
           }
@@ -159,7 +160,7 @@ export function CollectionPage({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <span className="inline-flex items-center gap-1.5 font-label text-[11px] font-medium uppercase tracking-wider text-ink-3">
-                        {book.sourceType === 'pdf' ? 'PDF' : 'Curated'}
+                        {book.sourceType === 'cbz' ? 'Comic' : book.sourceType === 'pdf' ? 'PDF' : 'Curated'}
                         {book.publicationYear ? ` · ${book.publicationYear}` : ''}
                       </span>
                       <Link to={`/reader/${book.bookId}`}>
@@ -201,7 +202,7 @@ export function CollectionPage({
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                         Edit
                       </button>
-                      {book.sourceType === 'pdf' && (
+                      {isUploadedBook(book) && (
                         <button
                           type="button"
                           onClick={() => setDeletingBook(book)}
@@ -267,8 +268,8 @@ export function CollectionPage({
         open={Boolean(deletingBook)}
         onClose={() => !deleteBusy && setDeletingBook(null)}
         kicker="Remove Manuscript"
-        title="Delete Bound PDF?"
-        subtitle={`This permanently removes "${deletingBook?.title}" and its cached PDF from your collection.`}
+        title="Remove this upload?"
+        subtitle={`This permanently removes "${deletingBook?.title}" and its stored file from your collection.`}
         maxWidthClass="max-w-md"
       >
         <div className="flex justify-end gap-2.5 pt-2">

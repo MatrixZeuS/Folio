@@ -70,7 +70,7 @@ export async function loadUserBooks(uid: string, isGuest: boolean): Promise<Book
         description: d.description ? String(d.description) : undefined,
         publicationYear: d.publicationYear ? String(d.publicationYear) : undefined,
         genre: d.genre ? String(d.genre) : undefined,
-        sourceType: d.sourceType === 'pdf' ? 'pdf' : 'curated',
+        sourceType: d.sourceType === 'pdf' || d.sourceType === 'cbz' ? d.sourceType : 'curated',
         coverColor: (d.coverColor as BookRecord['coverColor']) || 'oxblood',
         coverImage: d.coverImage ? String(d.coverImage) : undefined,
         totalPages: Number(d.totalPages || 1),
@@ -226,14 +226,16 @@ export async function bindPdfBook(params: {
   pageCount: number;
   previewDataUrl: string;
   metadata: PdfUploadMetadata;
+  format?: 'pdf' | 'cbz';
   onProgress?: (percent: number) => void;
 }): Promise<BookRecord> {
+  const format = params.format ?? 'pdf';
   const checked = validateBookMetadata(params.metadata);
   if (!checked.valid) {
     throw new Error(checked.error || 'Invalid volume metadata.');
   }
 
-  const bookId = makeBookId('pdf');
+  const bookId = makeBookId(format);
   const ownerId = params.isGuest ? 'guest' : params.uid;
   const now = new Date().toISOString();
 
@@ -253,6 +255,7 @@ export async function bindPdfBook(params: {
       uid: params.uid,
       bookId,
       file: params.file,
+      format,
       onProgress: (pct) => params.onProgress?.(35 + Math.round(pct * 0.55)),
     });
     storagePath = uploaded.storagePath;
@@ -270,8 +273,8 @@ export async function bindPdfBook(params: {
     author: checked.sanitized.author,
     description: checked.sanitized.description,
     publicationYear: String(new Date().getFullYear()),
-    genre: 'Personal Manuscript',
-    sourceType: 'pdf',
+    genre: format === 'cbz' ? 'Comic' : 'Personal Manuscript',
+    sourceType: format,
     coverColor: checked.sanitized.coverColor,
     coverImage: safeCoverImage || undefined,
     totalPages: Math.max(1, params.pageCount),
@@ -304,7 +307,7 @@ export async function bindPdfBook(params: {
       description: newBook.description || '',
       publicationYear: newBook.publicationYear || '',
       genre: newBook.genre || 'Personal Manuscript',
-      sourceType: 'pdf',
+      sourceType: format,
       coverColor: newBook.coverColor,
       coverImage: safeCoverImage,
       totalPages: newBook.totalPages,

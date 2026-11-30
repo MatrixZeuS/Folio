@@ -66,6 +66,7 @@ export function useBooks() {
       pageCount: number;
       previewDataUrl: string;
       metadata: PdfUploadMetadata;
+      format?: 'pdf' | 'cbz';
       onProgress?: (pct: number) => void;
     }) => {
       if (!user) throw new Error('Scholar session required to bind a manuscript.');

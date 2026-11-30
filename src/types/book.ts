@@ -1,6 +1,9 @@
 export type CoverColor = 'navy' | 'forest' | 'oxblood' | 'espresso';
 
-export type BookSourceType = 'curated' | 'pdf';
+export type BookSourceType = 'curated' | 'pdf' | 'cbz';
+
+/** File formats that can be uploaded. */
+export type UploadFormat = 'pdf' | 'cbz';
 
 export type CollectionFilter = 'all' | 'curated' | 'personal' | 'favorites';
 

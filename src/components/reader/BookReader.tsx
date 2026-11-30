@@ -50,7 +50,7 @@ export function BookReader({
   const latestBookRef = useRef(book);
   latestBookRef.current = book;
 
-  const isPdf = book.sourceType === 'pdf';
+  const isPdf = book.sourceType === 'pdf' || book.sourceType === 'cbz';
   const singlePageKey = isPdf ? SINGLE_PAGE_PDF_KEY : SINGLE_PAGE_CURATED_KEY;
 
   const [currentFolio, setCurrentFolio] = useState(Math.max(1, book.currentPage || 1));
@@ -59,6 +59,26 @@ export function BookReader({
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(isPdf ? 'portrait' : 'landscape');
   const [zoomed, setZoomed] = useState(preferences.defaultZoom > 1);
   const [panel, setPanel] = useState<Panel>('none');
+
+  // Full screen
+  const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    };
+  }, []);
+  const toggleFullscreen = useCallback(() => {
+    if (!canFullscreen) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    } else {
+      void document.documentElement.requestFullscreen().catch(() => undefined);
+    }
+  }, [canFullscreen]);
 
   // Use the exact surface last picked in the reader, unless the default
   // environment was changed in Settings since then.
@@ -86,6 +106,11 @@ export function BookReader({
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (panel !== 'none') return;
+      if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault();
         flipBookRef.current?.flipNext();
@@ -96,7 +121,7 @@ export function BookReader({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [panel]);
+  }, [panel, toggleFullscreen]);
 
   const handleFlipIndexChange = useCallback(
     async (info: {
@@ -163,6 +188,12 @@ export function BookReader({
         bookmarkCount={bookmarks.length}
         bookmarksOpen={panel === 'bookmarks'}
         settingsOpen={panel === 'settings'}
+        progress={
+          isFrontCover ? 0 : isBackCover ? 100 : Math.min(100, (currentFolio / Math.max(1, book.totalPages)) * 100)
+        }
+        canFullscreen={canFullscreen}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
         onToggleFavorite={() => void onToggleFavorite(book.bookId)}
         onToggleBookmark={() => void handleToggleBookmark()}
         onToggleBookmarks={() => togglePanel('bookmarks')}
@@ -172,12 +203,12 @@ export function BookReader({
       <main className="relative w-full flex-1 flex flex-col items-center justify-center py-3 sm:py-6">
         <section
           aria-label={`Reading ${book.title}`}
-          className={`relative w-full mx-auto ${singlePage ? 'max-w-[600px]' : 'max-w-[1080px]'} ${
+          className={`relative w-full mx-auto max-w-[1280px] ${
             zoomed ? 'overflow-x-auto' : ''
           }`}
         >
           <div
-            className="relative mx-auto sm:rounded-2xl sm:bg-card sm:border sm:border-line/80 sm:p-3 sm:shadow-card transition-transform duration-300"
+            className="relative w-fit max-w-full mx-auto sm:rounded-2xl sm:bg-card sm:border sm:border-line/80 sm:p-3 sm:shadow-card transition-transform duration-300"
             style={{
               transform: zoomScale !== 1 ? `scale(${zoomScale})` : undefined,
               transformOrigin: 'top center',
@@ -207,7 +238,7 @@ export function BookReader({
           </div>
         </section>
         <p className="hidden md:block mt-4 font-label text-[11px] text-ink-3">
-          Tip: use ← → keys or drag a page corner to turn
+          Tip: ← → to turn pages · F for full screen
         </p>
       </main>
 

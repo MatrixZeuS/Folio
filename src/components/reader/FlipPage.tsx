@@ -89,13 +89,14 @@ export function createInnerFolioSlot(
   options: {
     isPdf?: boolean;
     singlePage?: boolean;
+    isComic?: boolean;
   } = {}
 ): PageDomSlot {
-  const { isPdf = false, singlePage = false } = options;
+  const { isPdf = false, singlePage = false, isComic = false } = options;
 
   const root = document.createElement('div');
   root.className = `folio-page-surface relative w-full h-full overflow-hidden flex items-center justify-center${
-    isPdf ? ' folio-page-surface--pdf' : ''
+    isComic ? ' folio-page-surface--comic' : isPdf ? ' folio-page-surface--pdf' : ''
   }${singlePage ? ' folio-page-surface--single' : ''}`;
   root.setAttribute('data-density', 'soft');
   root.setAttribute('data-folio-page', String(pageNumber));
@@ -104,7 +105,7 @@ export function createInnerFolioSlot(
   img.alt = `Folio ${toRoman(pageNumber)} (Page ${pageNumber})`;
   img.decoding = 'sync';
   img.className = `w-full h-full object-contain pointer-events-none select-none transition-opacity duration-200${
-    isPdf ? ' folio-pdf-img' : ''
+    isPdf && !isComic ? ' folio-pdf-img' : ''
   }`;
   if (initialSrc) {
     img.src = initialSrc;

@@ -21,7 +21,7 @@ export function CollectionTabs({ activeFilter, onSelectFilter, counts }: Collect
       items={[
         { id: 'all', label: 'All books', count: counts.all },
         { id: 'curated', label: 'Curated', count: counts.curated },
-        { id: 'personal', label: 'My PDFs', count: counts.personal },
+        { id: 'personal', label: 'Uploads', count: counts.personal },
         { id: 'favorites', label: 'Favourites', count: counts.favorites },
       ]}
     />

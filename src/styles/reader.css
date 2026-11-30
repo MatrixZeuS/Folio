@@ -150,3 +150,8 @@
   user-select: none;
   box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.42);
 }
+
+/* Comic pages: show artwork untouched, no paper tint or blending */
+.folio-page-surface--comic {
+  background-color: #111;
+}
