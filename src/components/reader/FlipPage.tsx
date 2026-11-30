@@ -89,10 +89,9 @@ export function createInnerFolioSlot(
   options: {
     isPdf?: boolean;
     singlePage?: boolean;
-    paperTexture?: boolean;
   } = {}
 ): PageDomSlot {
-  const { isPdf = false, singlePage = false, paperTexture = true } = options;
+  const { isPdf = false, singlePage = false } = options;
 
   const root = document.createElement('div');
   root.className = `folio-page-surface relative w-full h-full overflow-hidden flex items-center justify-center${
@@ -114,14 +113,11 @@ export function createInnerFolioSlot(
     img.style.opacity = '0';
   }
 
-  let textureOverlay: HTMLElement | undefined;
-  if (isPdf) {
-    textureOverlay = document.createElement('div');
-    textureOverlay.className = 'folio-paper-texture';
-    textureOverlay.setAttribute('aria-hidden', 'true');
-    textureOverlay.setAttribute('data-paper-texture', 'true');
-    textureOverlay.style.display = paperTexture ? 'block' : 'none';
-  }
+  // Texture is chosen by the nearest [data-page-texture] ancestor (see textures.css),
+  // so switching textures never requires rebuilding the book.
+  const textureOverlay = document.createElement('div');
+  textureOverlay.className = 'folio-paper-texture';
+  textureOverlay.setAttribute('aria-hidden', 'true');
 
   const loader = document.createElement('div');
   loader.className =
@@ -132,7 +128,7 @@ export function createInnerFolioSlot(
       Folio ${toRoman(pageNumber)}
     </span>
     <span style="font-family: 'Courier Prime', monospace; font-size: 11px; letter-spacing: 0.1em; color: #8C6628; text-transform: uppercase;">
-      Illuminating Parchment...
+      Loading page…
     </span>
   `;
 
@@ -156,9 +152,7 @@ export function createInnerFolioSlot(
   errorBox.appendChild(retryBtn);
 
   root.appendChild(img);
-  if (textureOverlay) {
-    root.appendChild(textureOverlay);
-  }
+  root.appendChild(textureOverlay);
   root.appendChild(loader);
   root.appendChild(errorBox);
 

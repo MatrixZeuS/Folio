@@ -5,6 +5,7 @@ import type { BookRecord } from '../../types/book';
 import type { ReadingHistoryEntry, ReadingStatistics } from '../../types/reading';
 import { toRoman } from '../../utils/libraryLogic';
 import { BookCover } from '../bookshelf/BookCover';
+import { PageHeader } from '../common/PageHeader';
 import { EmptyState } from '../common/EmptyState';
 
 interface ReadingHistoryProps {
@@ -53,56 +54,50 @@ export function ReadingHistory({
   );
 
   return (
-    <div className="flex flex-col gap-8 max-w-5xl w-full mx-auto">
-      <header className="flex flex-col gap-1 border-b border-[#E6E4E0] pb-6">
-        <span className="font-label text-xs font-medium text-[#B83B5E]">
-          Scholar&apos;s Chronicle · {user?.displayName || 'Keeper'}
-        </span>
-        <h1 className="font-headline text-3xl sm:text-4xl font-semibold text-[#171717]">
-          Your Literary Journey
-        </h1>
-        <p className="font-body text-sm sm:text-base text-[#595959]">
-          A chronological log of every folio opened and read in your personal library.
-        </p>
-      </header>
+    <div className="flex flex-col gap-8 w-full">
+      <PageHeader
+        kicker={`Reading log · ${user?.displayName || 'Scholar'}`}
+        title="Your Reading Journey"
+        description="Every session, page and finished volume — in one place."
+      />
 
       {/* Editorial Statistics Strip */}
       <section
         aria-label="Reading Ledger Summary"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
       >
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E6E4E0]/80 p-5 flex flex-col gap-1 shadow-sm">
-          <span className="font-label text-xs font-medium text-[#595959]">
+        <div className="rounded-2xl bg-card border border-line/80 p-4 sm:p-5 flex flex-col gap-1 shadow-card">
+          <span className="font-label text-xs font-medium text-ink-2">
             Books Opened
           </span>
-          <span className="font-headline text-3xl font-semibold text-[#171717] tabular-nums">
+          <span className="font-headline text-3xl font-semibold text-ink tabular-nums">
             {statistics.booksOpened}
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E6E4E0]/80 p-5 flex flex-col gap-1 shadow-sm">
-          <span className="font-label text-xs font-medium text-[#595959]">
+        <div className="rounded-2xl bg-card border border-line/80 p-4 sm:p-5 flex flex-col gap-1 shadow-card">
+          <span className="font-label text-xs font-medium text-ink-2">
             Pages Read
           </span>
-          <span className="font-headline text-3xl font-semibold text-[#171717] tabular-nums">
+          <span className="font-headline text-3xl font-semibold text-ink tabular-nums">
             {statistics.totalPagesRead}
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E6E4E0]/80 p-5 flex flex-col gap-1 shadow-sm">
-          <span className="font-label text-xs font-medium text-[#595959]">
+        <div className="rounded-2xl bg-card border border-line/80 p-4 sm:p-5 flex flex-col gap-1 shadow-card">
+          <span className="font-label text-xs font-medium text-ink-2">
             Currently Reading
           </span>
-          <span className="font-headline text-3xl font-semibold text-[#B83B5E] tabular-nums">
+          <span className="font-headline text-3xl font-semibold text-accent tabular-nums">
             {statistics.currentlyReading}
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E6E4E0]/80 p-5 flex flex-col gap-1 shadow-sm">
-          <span className="font-label text-xs font-medium text-[#595959]">
+        <div className="rounded-2xl bg-card border border-line/80 p-4 sm:p-5 flex flex-col gap-1 shadow-card">
+          <span className="font-label text-xs font-medium text-ink-2">
             Completed Volumes
           </span>
-          <span className="font-headline text-3xl font-semibold text-[#171717] tabular-nums">
+          <span className="font-headline text-3xl font-semibold text-ink tabular-nums">
             {statistics.booksCompleted}
           </span>
         </div>
@@ -111,13 +106,13 @@ export function ReadingHistory({
       {/* Chronological Reading Activity Timeline */}
       <section
         aria-label="Chronological Activity"
-        className="rounded-2xl bg-[#FFFFFF] border border-[#E6E4E0]/80 p-6 sm:p-8 flex flex-col gap-5 shadow-sm"
+        className="rounded-2xl bg-card border border-line/80 p-4 sm:p-8 flex flex-col gap-5 shadow-card"
       >
-        <div className="flex items-center justify-between border-b border-[#E6E4E0] pb-3">
-          <h2 className="font-title text-lg font-semibold text-[#171717]">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <h2 className="font-title text-lg font-semibold text-ink">
             Recent Reading Sessions
           </h2>
-          <span className="font-label text-xs text-[#6E6E6E] tabular-nums">
+          <span className="font-label text-xs text-ink-3 tabular-nums">
             {sortedHistory.length}{' '}
             {sortedHistory.length === 1 ? 'entry' : 'entries'}
           </span>
@@ -126,19 +121,19 @@ export function ReadingHistory({
         {sortedHistory.length === 0 ? (
           <EmptyState
             icon={<BookOpen className="w-6 h-6" aria-hidden="true" />}
-            title="Your Reading Log is Empty"
+            title="No sessions yet"
             description="Open any volume on your bookshelf to start tracking your reading sessions."
             action={
               <Link
                 to="/library"
-                className="inline-flex items-center px-6 py-2.5 rounded-full bg-[#171717] text-[#FFFFFF] font-label text-sm font-medium hover:opacity-90 transition-opacity"
+                className="inline-flex items-center px-6 py-2.5 rounded-full bg-ink text-on-ink font-label text-sm font-medium hover:opacity-90 transition-opacity"
               >
-                Browse Bookshelf
+                Open your bookshelf
               </Link>
             }
           />
         ) : (
-          <div className="flex flex-col divide-y divide-[#E6E4E0]/70">
+          <div className="flex flex-col divide-y divide-line/70">
             {sortedHistory.map((entry, idx) => {
               const linkedBook = bookMap.get(entry.bookId);
               const total = Math.max(
@@ -157,22 +152,22 @@ export function ReadingHistory({
                   <div className="flex items-center gap-4 min-w-0">
                     {linkedBook ? (
                       <div className="w-12 shrink-0">
-                        <BookCover book={linkedBook} className="aspect-[2/3] shadow-sm" />
+                        <BookCover book={linkedBook} className="aspect-[2/3] shadow-card" />
                       </div>
                     ) : (
-                      <div className="w-12 h-[72px] shrink-0 rounded-[6px] bg-[#F3F3F3] border border-[#E6E4E0] flex items-center justify-center font-headline text-xs text-[#6E6E6E]">
+                      <div className="w-12 h-[72px] shrink-0 rounded-[6px] bg-chip border border-line flex items-center justify-center font-headline text-xs text-ink-3">
                         Fol.
                       </div>
                     )}
 
                     <div className="flex flex-col gap-0.5 min-w-0">
-                      <span className="font-label text-xs font-medium text-[#B83B5E]">
+                      <span className="font-label text-xs font-medium text-accent">
                         {formatSessionTimestamp(entry.timestamp)}
                       </span>
-                      <h3 className="font-title text-base font-semibold text-[#171717] truncate">
+                      <h3 className="font-title text-base font-semibold text-ink truncate">
                         {entry.bookTitle}
                       </h3>
-                      <p className="font-body text-xs text-[#595959]">
+                      <p className="font-body text-xs text-ink-2">
                         {completed
                           ? `Completed · Folio ${toRoman(total)} of ${toRoman(total)}`
                           : `Last read: Folio ${toRoman(entry.pageNumber)} of ${toRoman(total)} (${entry.pageNumber} / ${total})`}
@@ -183,15 +178,15 @@ export function ReadingHistory({
                   <div className="flex items-center gap-4 sm:w-64 shrink-0">
                     <div className="flex-1 flex flex-col gap-1">
                       <div className="flex justify-between font-mono text-xs">
-                        <span className="text-[#6E6E6E]">Progress</span>
-                        <span className="text-[#171717] font-medium tabular-nums">
+                        <span className="text-ink-3">Progress</span>
+                        <span className="text-ink font-medium tabular-nums">
                           {pct}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-[#F3F3F3] overflow-hidden">
+                      <div className="w-full h-1.5 rounded-full bg-chip overflow-hidden">
                         <div
                           className={`h-full transition-all duration-300 ${
-                            completed ? 'bg-[#171717]' : 'bg-[#B83B5E]'
+                            completed ? 'bg-ink' : 'bg-accent'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
@@ -203,14 +198,14 @@ export function ReadingHistory({
                         to={`/reader/${linkedBook.bookId}`}
                         className={`px-4 py-2 rounded-full font-label text-xs font-medium transition-colors whitespace-nowrap ${
                           idx === 0
-                            ? 'bg-[#171717] text-[#FFFFFF] hover:opacity-90'
-                            : 'bg-[#F3F3F3] text-[#171717] hover:bg-[#EAE8E4]'
+                            ? 'bg-ink text-on-ink hover:opacity-90'
+                            : 'bg-chip text-ink hover:bg-chip-hover'
                         }`}
                       >
                         {completed ? 'Revisit' : idx === 0 ? 'Resume' : 'Open'}
                       </Link>
                     ) : (
-                      <span className="font-label text-xs text-[#6E6E6E]">
+                      <span className="font-label text-xs text-ink-3">
                         Archived
                       </span>
                     )}

@@ -22,7 +22,7 @@ export function ReaderPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full bg-[#FAF9F7] flex items-center justify-center p-6">
+      <div className="min-h-dvh w-full flex items-center justify-center p-6">
         <LoadingState message="Opening your book..." />
       </div>
     );
@@ -32,7 +32,7 @@ export function ReaderPage({
 
   if (!book) {
     return (
-      <div className="min-h-screen w-full bg-[#FAF9F7] flex items-center justify-center p-6">
+      <div className="min-h-dvh w-full flex items-center justify-center p-6">
         <div className="max-w-lg w-full">
           <EmptyState
             icon={<BookX className="w-6 h-6" aria-hidden="true" />}
@@ -41,7 +41,7 @@ export function ReaderPage({
             action={
               <Link
                 to="/library"
-                className="inline-flex items-center px-6 py-2.5 rounded-full bg-[#171717] text-[#FFFFFF] font-label text-sm font-medium hover:opacity-90"
+                className="inline-flex items-center px-6 py-2.5 rounded-full bg-ink text-on-ink font-label text-sm font-medium hover:opacity-90"
               >
                 Return to Bookshelf
               </Link>

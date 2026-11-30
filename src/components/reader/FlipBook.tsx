@@ -9,6 +9,7 @@ import {
 import { PageFlip } from 'page-flip';
 import { CURATED_BOOK_CONTENT } from '../../data/sampleContent';
 import { resolvePdfBytesForBook } from '../../services/pdfService';
+import type { TextureId } from '../../hooks/useAppearance';
 import type { BookRecord } from '../../types/book';
 import { audioEngine } from '../../utils/audioEngine';
 import { generateCuratedPageDataUrl } from '../../utils/canvasBookGenerator';
@@ -38,7 +39,8 @@ interface FlipBookProps {
   initialFolio: number;
   zoom: number;
   singlePage: boolean;
-  paperTexture: boolean;
+  pageTexture: TextureId;
+  textureIntensity: number;
   pageTurnPhysics: boolean;
   onFlipIndexChange: (params: {
     flipIndex: number;
@@ -57,7 +59,8 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
     initialFolio,
     zoom,
     singlePage,
-    paperTexture,
+    pageTexture,
+    textureIntensity,
     pageTurnPhysics,
     onFlipIndexChange,
   },
@@ -73,8 +76,9 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
   const singlePageRef = useRef(singlePage);
   singlePageRef.current = singlePage;
 
-  const paperTextureRef = useRef(paperTexture);
-  paperTextureRef.current = paperTexture;
+  const curatedTone: 'aged' | 'clean' = pageTexture === 'vintage' ? 'aged' : 'clean';
+  const curatedToneRef = useRef(curatedTone);
+  curatedToneRef.current = curatedTone;
 
   const activeFolioRef = useRef(Math.max(1, initialFolio || 1));
 
@@ -91,23 +95,22 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
     activeFolioRef.current = Math.max(1, initialFolio || 1);
   }, [book.bookId, initialFolio]);
 
-  // Toggle Paper Texture visibility live without tearing down StPageFlip
+  // Curated pages bake their paper tone into the canvas; repaint them when the
+  // tone changes (vintage <-> clean) without tearing down StPageFlip.
   useEffect(() => {
-    const displayValue = paperTexture ? 'block' : 'none';
-    for (const slot of slotsRef.current.values()) {
-      if (slot.textureOverlay) {
-        slot.textureOverlay.style.display = displayValue;
-      }
+    if (book.sourceType !== 'curated' || !ready) return;
+    const sections = CURATED_BOOK_CONTENT[book.bookId] || [];
+    for (const [p, slot] of slotsRef.current.entries()) {
+      slot.img.src = generateCuratedPageDataUrl({
+        bookId: book.bookId,
+        pageNumber: p,
+        totalPages: effectiveTotalPages,
+        bookTitle: book.title,
+        section: sections[p - 1] ?? { bodyParagraphs: [`Folio ${p} of ${book.title}.`] },
+        tone: curatedTone,
+      });
     }
-    const wrapper = wrapperRef.current;
-    if (wrapper) {
-      wrapper
-        .querySelectorAll<HTMLElement>('[data-paper-texture="true"]')
-        .forEach((el) => {
-          el.style.display = displayValue;
-        });
-    }
-  }, [paperTexture]);
+  }, [curatedTone, ready, book.bookId, book.sourceType, book.title, effectiveTotalPages]);
 
   const renderPdfWindow = useCallback(
     async (centerPage: number, totalPages: number) => {
@@ -208,6 +211,23 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
       if (disposed) return;
       setEffectiveTotalPages(total);
 
+      // Canvas text uses web fonts; make sure they are ready before painting pages.
+      if (book.sourceType === 'curated' && typeof document !== 'undefined' && document.fonts) {
+        try {
+          await Promise.race([
+            Promise.all([
+              document.fonts.load('400 17px "Crimson Text"'),
+              document.fonts.load('italic 700 24px "Cormorant Garamond"'),
+              document.fonts.load('400 11px "Courier Prime"'),
+            ]),
+            new Promise((resolve) => setTimeout(resolve, 2500)),
+          ]);
+        } catch {
+          // Fall back to system serif fonts
+        }
+        if (disposed) return;
+      }
+
       // Pre-render the initial visible PDF spread/folio before building slots and loading StPageFlip
       const startFlipIndex = Math.max(
         1,
@@ -255,6 +275,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
             totalPages: total,
             bookTitle: book.title,
             section,
+            tone: curatedToneRef.current,
           });
         } else {
           initialSrc = preloadedPdfUrls.get(p);
@@ -263,7 +284,6 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
         const slot = createInnerFolioSlot(p, initialSrc, {
           isPdf: book.sourceType === 'pdf',
           singlePage,
-          paperTexture: paperTextureRef.current,
         });
         if (book.sourceType === 'pdf') {
           slot.retryBtn.addEventListener('click', (e) => {
@@ -423,15 +443,15 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
 
   if (pdfLoadError) {
     return (
-      <div className="w-full min-h-[420px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-[#FFFFFF] rounded-xl border border-[#E6E4E0]">
-        <p className="font-headline text-2xl font-semibold text-[#171717]">
-          Manuscript Unavailable
+      <div className="w-full min-h-[420px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-card rounded-xl border border-line">
+        <p className="font-headline text-2xl font-semibold text-ink">
+          This PDF couldn't be opened
         </p>
-        <p className="font-body text-sm text-[#595959] max-w-md">{pdfLoadError}</p>
+        <p className="font-body text-sm text-ink-2 max-w-md">{pdfLoadError}</p>
         <button
           type="button"
           onClick={() => setReloadNonce((n) => n + 1)}
-          className="px-6 py-2.5 rounded-full bg-[#171717] text-[#FFFFFF] font-label text-xs font-medium hover:opacity-90 cursor-pointer"
+          className="px-6 py-2.5 rounded-full bg-ink text-on-ink font-label text-xs font-medium hover:opacity-90 cursor-pointer"
         >
           Retry Loading PDF
         </button>
@@ -443,10 +463,11 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
     <div
       className="relative w-full flex items-center justify-center"
       data-reader-layout={singlePage ? 'single' : 'spread'}
-      data-paper-texture={paperTexture ? 'on' : 'off'}
+      data-page-texture={pageTexture}
+      style={{ ['--page-texture-opacity' as string]: String(textureIntensity / 100) }}
     >
       {!ready && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#FAF9F7]/90 rounded-lg">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-paper/90 rounded-lg">
           <LoadingState
             message={
               book.sourceType === 'pdf'

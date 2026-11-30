@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BookCover } from '../components/bookshelf/BookCover';
 import { BookDetailsModal } from '../components/bookshelf/BookDetailsModal';
 import { AppLayout } from '../components/layout/AppLayout';
+import { SegmentedTabs } from '../components/common/SegmentedTabs';
 import { UploadModal } from '../components/upload/UploadModal';
 import { buildDefaultCuratedBookRecords } from '../data/curatedBooks';
 import { useAuth } from '../hooks/useAuth';
@@ -77,19 +78,19 @@ export function DashboardPage() {
       {/* Welcome Editorial Header */}
       <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 pb-2">
         <div className="lg:col-span-7 space-y-3">
-          <p className="font-label text-xs font-medium text-[#B83B5E]">
+          <p className="font-label text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             Read less, discover more.
           </p>
-          <h1 className="font-headline text-4xl sm:text-5xl font-semibold text-[#171717] leading-[1.1] tracking-tight text-balance">
+          <h1 className="font-headline text-[40px] sm:text-6xl font-semibold text-ink leading-[1.02] tracking-tight text-balance">
             Open a Book. Open Your Mind.
           </h1>
-          <p className="font-body text-sm sm:text-base text-[#595959] max-w-prose text-pretty">
+          <p className="font-body text-sm sm:text-base text-ink-2 max-w-prose text-pretty">
             Discover classic illuminated folios, bind your own PDF manuscripts, and enjoy tactile page-turning in a calm reading sanctuary.
           </p>
-          <div className="pt-2 flex flex-wrap items-center gap-3">
+          <div className="pt-3 flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap items-stretch min-[420px]:items-center gap-3">
             <Link
               to={user ? '/library' : '/login'}
-              className="inline-flex items-center gap-2 rounded-full bg-[#171717] text-[#FFFFFF] px-6 py-3 font-label text-sm font-medium hover:opacity-90 transition-opacity"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-ink text-on-ink px-6 h-12 font-label text-sm font-medium hover:opacity-90 transition-opacity"
             >
               <BookOpen className="w-4 h-4" aria-hidden="true" />
               <span>Enter My Library</span>
@@ -101,9 +102,9 @@ export function DashboardPage() {
                   await enterGuest();
                   navigate('/library');
                 }}
-                className="inline-flex items-center rounded-full bg-[#F3F3F3] text-[#171717] px-5 py-3 font-label text-sm font-medium hover:bg-[#EAE8E4] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full bg-chip text-ink px-6 h-12 font-label text-sm font-medium hover:bg-chip-hover transition-colors cursor-pointer"
               >
-                Browse as Visiting Scholar
+                Try it as a guest
               </button>
             )}
           </div>
@@ -134,54 +135,25 @@ export function DashboardPage() {
       </section>
 
       {/* Discovery Filter Pills */}
-      <section
-        id="discovery-tabs"
-        className="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar py-1"
-      >
-        <div role="tablist" aria-label="Book discovery filters" className="flex items-center gap-2">
-          {(
-            [
-              { id: 'for-you', label: 'For You', count: books.length },
-              { id: 'popular', label: 'Popular', count: popularBooks.length },
-              { id: 'curated', label: 'Curated Classics', count: curatedBooks.length },
-              { id: 'pdfs', label: 'Personal PDFs', count: personalPdfs.length },
-            ] as const
-          ).map((item) => {
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2 font-label text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#171717] text-[#FFFFFF]'
-                    : 'bg-[#F3F3F3] text-[#595959] hover:bg-[#EAE8E4] hover:text-[#171717]'
-                }`}
-              >
-                <span>{item.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${
-                    active ? 'bg-[#FFFFFF]/20 text-[#FFFFFF]' : 'text-[#6E6E6E]'
-                  }`}
-                >
-                  {item.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <SegmentedTabs
+        label="Book discovery filters"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: 'for-you', label: 'For you', count: books.length },
+          { id: 'popular', label: 'Popular', count: popularBooks.length },
+          { id: 'curated', label: 'Curated classics', count: curatedBooks.length },
+          { id: 'pdfs', label: 'Personal PDFs', count: personalPdfs.length },
+        ]}
+      />
 
       {/* Featured Editorial Collection Cards */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6" aria-label="Featured collections">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6" aria-label="Featured collections">
         {pickPrimary && (
           <button
             type="button"
             onClick={() => setSelectedBook(pickPrimary)}
-            className="text-left relative rounded-3xl bg-[#F3D24F] text-[#171717] p-6 sm:p-7 min-h-[176px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
+            className="text-left relative rounded-3xl bg-[#F3D24F] text-[#171717] p-6 sm:p-7 min-h-[168px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
           >
             <div className="relative z-10 max-w-[58%] pr-2">
               <p className="font-label text-xs font-medium opacity-85 mb-1">
@@ -212,7 +184,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setSelectedBook(umberFirst)}
-            className="text-left relative rounded-3xl bg-[#633D26] text-[#FFFFFF] p-6 sm:p-7 min-h-[176px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
+            className="text-left relative rounded-3xl bg-[#633D26] text-white p-6 sm:p-7 min-h-[176px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
           >
             <div className="relative z-10 max-w-[58%] pr-2">
               <p className="font-label text-xs font-medium opacity-85 mb-1">
@@ -244,7 +216,7 @@ export function DashboardPage() {
       <section className="space-y-4">
         <div className="flex items-baseline justify-between gap-4">
           <div className="flex items-baseline gap-3">
-            <h2 className="font-title text-xl font-semibold text-[#171717]">
+            <h2 className="font-title text-xl font-semibold text-ink">
               {tab === 'for-you'
                 ? 'Archive Editions'
                 : tab === 'popular'
@@ -253,21 +225,21 @@ export function DashboardPage() {
                     ? 'Curated Classics'
                     : 'Your Bound Manuscripts'}
             </h2>
-            <span className="font-label text-xs font-medium text-[#6E6E6E] tabular-nums">
+            <span className="font-label text-xs font-medium text-ink-3 tabular-nums">
               {displayedBooks.length} {displayedBooks.length === 1 ? 'book' : 'books'}
             </span>
           </div>
           <Link
             to="/library"
-            className="font-label text-xs font-medium text-[#595959] hover:text-[#171717] transition-colors"
+            className="font-label text-xs font-medium text-ink-2 hover:text-ink transition-colors"
           >
             View All
           </Link>
         </div>
 
         {displayedBooks.length === 0 ? (
-          <div className="rounded-2xl bg-[#FAF9F7] border border-[#E6E4E0] p-8 text-center space-y-3">
-            <p className="font-body text-sm text-[#595959]">
+          <div className="rounded-3xl border border-dashed border-line p-8 text-center space-y-3">
+            <p className="font-body text-sm text-ink-2">
               No personal PDF manuscripts uploaded yet.
             </p>
             <button
@@ -279,27 +251,27 @@ export function DashboardPage() {
                   navigate('/login');
                 }
               }}
-              className="inline-flex items-center justify-center rounded-full bg-[#171717] text-[#FFFFFF] px-5 py-2.5 font-label text-xs font-medium hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center justify-center rounded-full bg-ink text-on-ink px-5 py-2.5 font-label text-xs font-medium hover:opacity-90 cursor-pointer"
             >
               {user ? 'Add Your First PDF' : 'Sign In to Upload PDFs'}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-7 sm:gap-6">
             {displayedBooks.map((book) => (
               <button
                 key={book.bookId}
                 type="button"
                 onClick={() => setSelectedBook(book)}
-                className="text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717]/25 rounded-lg"
+                className="text-left group flex flex-col self-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25 rounded-lg"
               >
-                <div className="mb-2.5 group-hover:-translate-y-1 transition-transform">
+                <div className="mb-3 group-hover:-translate-y-1.5 transition-transform duration-200">
                   <BookCover book={book} className="aspect-[2/3]" />
                 </div>
-                <p className="font-title text-sm font-semibold text-[#171717] leading-snug line-clamp-1">
+                <p className="font-title text-sm font-semibold text-ink leading-snug line-clamp-2">
                   {book.title}
                 </p>
-                <p className="font-body text-xs text-[#595959] truncate">
+                <p className="font-body text-xs text-ink-2 truncate">
                   {book.author}
                 </p>
               </button>

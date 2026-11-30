@@ -15,7 +15,9 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingState } from './components/common/LoadingState';
 import { AppLayout } from './components/layout/AppLayout';
 import { UploadModal } from './components/upload/UploadModal';
+import { ScrollToTop } from './components/layout/ScrollToTop';
 import { AmbientSettingsProvider } from './hooks/useAmbientSettings';
+import { AppearanceProvider } from './hooks/useAppearance';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { useBooks } from './hooks/useBooks';
 import { CollectionPage } from './pages/CollectionPage';
@@ -43,7 +45,7 @@ function ArchiveShell() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FAF9F7] flex items-center justify-center p-6">
+      <div className="min-h-dvh flex items-center justify-center p-6">
         <LoadingState message="Opening the Antiquarian Archive..." />
       </div>
     );
@@ -128,7 +130,7 @@ function PublicAuthRoute({ children }: { children: React.ReactNode }) {
   const { user, authReady } = useAuth();
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FAF9F7] flex items-center justify-center p-6">
+      <div className="min-h-dvh flex items-center justify-center p-6">
         <LoadingState message="Consulting scholar ledger..." />
       </div>
     );
@@ -146,9 +148,11 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <AppearanceProvider>
       <AuthProvider>
         <AmbientSettingsProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route path="/" element={<DashboardPage />} />
               <Route
@@ -172,6 +176,7 @@ export default function App() {
           </BrowserRouter>
         </AmbientSettingsProvider>
       </AuthProvider>
+      </AppearanceProvider>
     </ErrorBoundary>
   );
 }

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "./styles/theme.css";
+@import "./styles/textures.css";
 @import "./styles/bookshelf.css";
 @import "./styles/reader.css";
 @import "./styles/animations.css";
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

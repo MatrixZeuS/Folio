@@ -1,175 +1,136 @@
-import { BookOpen, Clock, FolderHeart, Home, Library, Plus, Settings } from 'lucide-react';
+import { BookOpen, Plus } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { UserLedger } from './UserLedger';
+import { AccountMenu } from './AccountMenu';
+import { NAV_ITEMS } from './navItems';
 
 interface NavigationBarProps {
   onOpenUpload?: () => void;
-  onOpenMobileMenu?: () => void;
-  variant?: 'white' | 'surface';
 }
 
-export function NavigationBar({
-  onOpenUpload,
-  variant = 'surface',
-}: NavigationBarProps) {
+export function BrandMark({ compactBelow = 'lg' }: { compactBelow?: 'sm' | 'lg' | 'never' }) {
+  const full =
+    compactBelow === 'never' ? 'inline' : compactBelow === 'sm' ? 'hidden sm:inline' : 'hidden lg:inline';
+  const short =
+    compactBelow === 'never' ? 'hidden' : compactBelow === 'sm' ? 'sm:hidden' : 'lg:hidden';
+  return (
+    <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0" aria-label="The Antiquarian Folio — home">
+      <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-ink text-on-ink shrink-0">
+        <BookOpen className="w-[18px] h-[18px]" aria-hidden="true" />
+      </span>
+      <span className="font-headline text-[22px] leading-none font-semibold text-ink whitespace-nowrap">
+        <span className={full}>The Antiquarian Folio</span>
+        <span className={short}>Folio</span>
+      </span>
+    </Link>
+  );
+}
+
+export function NavigationBar({ onOpenUpload }: NavigationBarProps) {
   const { user } = useAuth();
-
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `font-label text-sm font-medium pb-0.5 border-b-2 whitespace-nowrap shrink-0 transition-colors duration-150 ${
-      isActive
-        ? 'text-[#171717] border-[#171717]'
-        : 'text-[#595959] border-transparent hover:text-[#171717]'
-    }`;
-
-  const headerBg =
-    variant === 'white' ? 'bg-[#FFFFFF]/95' : 'bg-[#FAF9F7]/95';
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-30 ${headerBg} backdrop-blur-sm border-b border-[#E6E4E0]/70`}
-      >
-        <div className="max-w-6xl mx-auto px-3 sm:px-8 py-3.5 flex items-center justify-between gap-2.5 sm:gap-8">
-          <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <span className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F3F3F3] text-[#171717] shrink-0">
-              <BookOpen className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <span className="font-headline text-lg sm:text-2xl font-semibold text-[#171717] truncate">
-              The Antiquarian Folio
-            </span>
-          </Link>
+      <header className="sticky top-0 z-40 bg-paper/85 backdrop-blur-md border-b border-line/80 supports-[backdrop-filter]:bg-paper/70">
+        <div className="max-w-6xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <BrandMark />
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6"
-          >
-            <NavLink to="/" end className={navLinkClass}>
-              Home
-            </NavLink>
-            <NavLink to="/library" className={navLinkClass}>
-              My Bookshelf
-            </NavLink>
-            <NavLink to="/collection" className={navLinkClass}>
-              Collection
-            </NavLink>
-            <NavLink to="/history" className={navLinkClass}>
-              History
-            </NavLink>
-            <NavLink to="/settings" className={navLinkClass}>
-              Settings
-            </NavLink>
-          </nav>
+          {user && (
+            <nav aria-label="Primary" className="hidden md:flex items-center gap-1 rounded-full bg-chip/70 p-1">
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `rounded-full px-3.5 lg:px-4 py-1.5 font-label text-sm font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-card text-ink shadow-card'
+                        : 'text-ink-2 hover:text-ink'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
 
           <div className="flex items-center gap-2 shrink-0">
-            {onOpenUpload ? (
-              <button
-                type="button"
-                onClick={onOpenUpload}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#171717] text-[#FFFFFF] px-3.5 sm:px-5 py-2 font-label text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717]/30"
-              >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Add Books</span>
-              </button>
-            ) : (
-              <Link
-                to="/library"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#171717] text-[#FFFFFF] px-3.5 sm:px-5 py-2 font-label text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
-              >
-                <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Enter My Library</span>
-                <span className="sm:hidden">Library</span>
-              </Link>
-            )}
-
             {user ? (
-              <UserLedger compact />
+              <>
+                {onOpenUpload && (
+                  <button
+                    type="button"
+                    onClick={onOpenUpload}
+                    aria-label="Add books"
+                    className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:px-4 rounded-full bg-ink text-on-ink font-label text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                    <span className="hidden sm:inline">Add books</span>
+                  </button>
+                )}
+                <AccountMenu />
+              </>
             ) : (
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center rounded-full bg-[#FFFFFF] border border-[#E6E4E0] px-4 py-2 font-label text-xs font-medium text-[#171717] hover:bg-[#F3F3F3] transition-colors whitespace-nowrap shrink-0"
-              >
-                Sign in
-              </Link>
+              <>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center h-9 px-4 rounded-full font-label text-sm font-medium text-ink hover:bg-chip transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="hidden sm:inline-flex items-center h-9 px-4 rounded-full bg-ink text-on-ink font-label text-sm font-medium hover:opacity-90 transition-opacity"
+                >
+                  Create account
+                </Link>
+              </>
             )}
           </div>
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-t border-[#E6E4E0] px-2 py-1.5"
-      >
-        <ul className="grid grid-cols-5 items-center text-center">
-          <li>
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-1 text-[11px] font-label font-medium ${
-                  isActive ? 'text-[#171717]' : 'text-[#6E6E6E]'
-                }`
-              }
-            >
-              <Home className="w-4 h-4" aria-hidden="true" />
-              <span>Home</span>
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/library"
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-1 text-[11px] font-label font-medium ${
-                  isActive ? 'text-[#171717]' : 'text-[#6E6E6E]'
-                }`
-              }
-            >
-              <Library className="w-4 h-4" aria-hidden="true" />
-              <span>Bookshelf</span>
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/collection"
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-1 text-[11px] font-label font-medium ${
-                  isActive ? 'text-[#171717]' : 'text-[#6E6E6E]'
-                }`
-              }
-            >
-              <FolderHeart className="w-4 h-4" aria-hidden="true" />
-              <span>Collection</span>
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/history"
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-1 text-[11px] font-label font-medium ${
-                  isActive ? 'text-[#171717]' : 'text-[#6E6E6E]'
-                }`
-              }
-            >
-              <Clock className="w-4 h-4" aria-hidden="true" />
-              <span>History</span>
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/settings"
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-1 text-[11px] font-label font-medium ${
-                  isActive ? 'text-[#171717]' : 'text-[#6E6E6E]'
-                }`
-              }
-            >
-              <Settings className="w-4 h-4" aria-hidden="true" />
-              <span>Settings</span>
-            </NavLink>
-          </li>
-        </ul>
-      </nav>
+      {user && <MobileTabBar />}
     </>
+  );
+}
+
+function MobileTabBar() {
+  return (
+    <nav
+      aria-label="Primary"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/90 backdrop-blur-md border-t border-line pb-safe"
+    >
+      <ul className="grid grid-cols-5 h-16 px-1">
+        {NAV_ITEMS.map(({ to, shortLabel, icon: Icon, end }) => (
+          <li key={to} className="flex">
+            <NavLink
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `group flex-1 flex flex-col items-center justify-center gap-1 font-label text-[11px] font-medium transition-colors ${
+                  isActive ? 'text-ink' : 'text-ink-3'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`inline-flex items-center justify-center w-12 h-7 rounded-full transition-colors ${
+                      isActive ? 'bg-chip-hover' : 'group-active:bg-chip'
+                    }`}
+                  >
+                    <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                  </span>
+                  <span>{shortLabel}</span>
+                </>
+              )}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

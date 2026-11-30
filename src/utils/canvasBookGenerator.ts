@@ -584,8 +584,12 @@ export function generateCuratedPageDataUrl(params: {
   totalPages: number;
   bookTitle: string;
   section: CuratedPageSection;
+  /** 'aged' = vintage parchment (original look); 'clean' = neutral paper so CSS textures read clearly. */
+  tone?: 'aged' | 'clean';
 }): string {
-  const key = `${params.bookId}|p${params.pageNumber}`;
+  const tone = params.tone ?? 'aged';
+  const aged = tone === 'aged';
+  const key = `${params.bookId}|p${params.pageNumber}|${tone}`;
   const cached = pageCache.get(key);
   if (cached) return cached;
 
@@ -599,12 +603,16 @@ export function generateCuratedPageDataUrl(params: {
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  // Warm parchment base
-  const pGrad = ctx.createRadialGradient(width / 2, height / 2, 40, width / 2, height / 2, width * 0.85);
-  pGrad.addColorStop(0, '#F5EBD8');
-  pGrad.addColorStop(0.75, '#EFE1C6');
-  pGrad.addColorStop(1, '#DECAA6');
-  ctx.fillStyle = pGrad;
+  if (aged) {
+    // Warm parchment base
+    const pGrad = ctx.createRadialGradient(width / 2, height / 2, 40, width / 2, height / 2, width * 0.85);
+    pGrad.addColorStop(0, '#F5EBD8');
+    pGrad.addColorStop(0.75, '#EFE1C6');
+    pGrad.addColorStop(1, '#DECAA6');
+    ctx.fillStyle = pGrad;
+  } else {
+    ctx.fillStyle = '#FBF9F4';
+  }
   ctx.fillRect(0, 0, width, height);
 
   // Subtle cotton-rag flecks
@@ -613,7 +621,7 @@ export function generateCuratedPageDataUrl(params: {
     s = (s * 1664525 + 1013904223) % 4294967296;
     return s / 4294967296;
   };
-  for (let i = 0; i < 650; i += 1) {
+  for (let i = 0; aged && i < 650; i += 1) {
     const fx = rand() * width;
     const fy = rand() * height;
     ctx.fillStyle = rand() > 0.3 ? 'rgba(102, 94, 76, 0.06)' : 'rgba(140, 102, 40, 0.08)';
@@ -694,7 +702,7 @@ export function generateCuratedPageDataUrl(params: {
       const firstChar = para[0];
       const rest = para.slice(1);
       // Engraved drop-cap square
-      ctx.fillStyle = '#E3D0AE';
+      ctx.fillStyle = aged ? '#E3D0AE' : '#F1EBE1';
       ctx.fillRect(46, cursorY - 12, 42, 44);
       ctx.strokeStyle = '#8C6628';
       ctx.lineWidth = 1;
@@ -749,7 +757,7 @@ export function generateCuratedPageDataUrl(params: {
 
   // Marginalia box if room
   if (params.section.marginalia && cursorY < height - 110) {
-    ctx.fillStyle = '#E8D9BC';
+    ctx.fillStyle = aged ? '#E8D9BC' : '#F4EFE7';
     ctx.fillRect(48, cursorY, width - 96, 56);
     ctx.strokeStyle = '#8A2822';
     ctx.lineWidth = 1;

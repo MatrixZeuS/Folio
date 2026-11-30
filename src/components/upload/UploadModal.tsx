@@ -159,13 +159,13 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
 
         {uploadProgress !== null && (
           <div className="flex flex-col gap-1.5" role="status" aria-live="polite">
-            <div className="flex justify-between font-mono text-xs text-[#595959] tabular-nums">
+            <div className="flex justify-between font-mono text-xs text-ink-2 tabular-nums">
               <span>Preparing edition for your bookshelf...</span>
               <span>{uploadProgress}%</span>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-[#F3F3F3] overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-chip overflow-hidden">
               <div
-                className="h-full bg-[#B83B5E] transition-all duration-200"
+                className="h-full bg-accent transition-all duration-200"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
@@ -177,14 +177,14 @@ export function UploadModal({ open, onClose, onBindBook }: UploadModalProps) {
             type="button"
             disabled={submitting}
             onClick={handleClose}
-            className="px-5 py-3 rounded-full bg-[#F3F3F3] text-[#171717] hover:bg-[#EAE8E4] font-label text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+            className="px-5 py-3 rounded-full bg-chip text-ink hover:bg-chip-hover font-label text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting || inspecting || !stagedFile}
-            className="flex-1 inline-flex items-center justify-center rounded-full bg-[#171717] text-[#FFFFFF] py-3 font-label text-sm font-medium shadow-md hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 inline-flex items-center justify-center rounded-full bg-ink text-on-ink py-3 font-label text-sm font-medium shadow-md hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? 'Adding to Bookshelf...' : 'Add to Bookshelf'}
           </button>

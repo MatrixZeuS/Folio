@@ -39,22 +39,22 @@ export function CoverCustomizer({
               <img
                 src={previewDataUrl}
                 alt="Cover preview"
-                className="w-20 h-28 object-cover rounded-[6px] shadow-md border border-[#E6E4E0] bg-[#FAF9F7]"
+                className="w-20 h-28 object-cover rounded-[6px] shadow-md border border-line bg-paper"
               />
             ) : (
-              <div className="w-20 h-28 rounded-[6px] border border-[#E6E4E0] bg-[#FAF9F7] flex items-center justify-center p-2 text-center">
-                <span className="font-headline text-xs text-[#6E6E6E]">
+              <div className="w-20 h-28 rounded-[6px] border border-line bg-paper flex items-center justify-center p-2 text-center">
+                <span className="font-headline text-xs text-ink-3">
                   Cover preview
                 </span>
               </div>
             )}
-            <p className="font-label text-[11px] text-[#595959]">Cover preview</p>
+            <p className="font-label text-[11px] text-ink-2">Cover preview</p>
           </div>
         )}
 
         <div className="flex-1 space-y-3 min-w-0">
           <label className="block">
-            <span className="block font-label text-xs font-medium text-[#171717] mb-1">
+            <span className="block font-label text-xs font-medium text-ink mb-1">
               Book title
             </span>
             <input
@@ -64,12 +64,12 @@ export function CoverCustomizer({
               value={title}
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Letters from a Stoic"
-              className="w-full rounded-xl border border-[#E6E4E0] bg-[#FAF9F7] px-3 py-2 font-body text-sm text-[#171717] placeholder:text-[#6E6E6E] focus:border-[#171717] focus:outline-none"
+              className="w-full rounded-xl border border-line bg-paper px-3 py-2 font-body text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
             />
           </label>
 
           <label className="block">
-            <span className="block font-label text-xs font-medium text-[#171717] mb-1">
+            <span className="block font-label text-xs font-medium text-ink mb-1">
               Author
             </span>
             <input
@@ -79,14 +79,14 @@ export function CoverCustomizer({
               value={author}
               onChange={(e) => onAuthorChange(e.target.value)}
               placeholder="Lucius Annaeus Seneca"
-              className="w-full rounded-xl border border-[#E6E4E0] bg-[#FAF9F7] px-3 py-2 font-body text-sm text-[#171717] placeholder:text-[#6E6E6E] focus:border-[#171717] focus:outline-none"
+              className="w-full rounded-xl border border-line bg-paper px-3 py-2 font-body text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
             />
           </label>
         </div>
       </div>
 
       <label className="block">
-        <span className="block font-label text-xs font-medium text-[#171717] mb-1">
+        <span className="block font-label text-xs font-medium text-ink mb-1">
           Notes (optional)
         </span>
         <textarea
@@ -95,12 +95,12 @@ export function CoverCustomizer({
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
           placeholder="Brief synopsis or edition notes..."
-          className="w-full rounded-xl border border-[#E6E4E0] bg-[#FAF9F7] px-3 py-2 font-body text-sm text-[#171717] placeholder:text-[#6E6E6E] focus:border-[#171717] focus:outline-none resize-none"
+          className="w-full rounded-xl border border-line bg-paper px-3 py-2 font-body text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none resize-none"
         />
       </label>
 
       <fieldset className="space-y-2">
-        <legend className="font-label text-xs font-medium text-[#171717]">
+        <legend className="font-label text-xs font-medium text-ink">
           Binding Tone
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -114,8 +114,8 @@ export function CoverCustomizer({
                 aria-pressed={active}
                 className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-label text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#171717] text-[#FFFFFF]'
-                    : 'bg-[#F3F3F3] text-[#595959] hover:bg-[#EAE8E4] hover:text-[#171717]'
+                    ? 'bg-ink text-on-ink'
+                    : 'bg-chip text-ink-2 hover:bg-chip-hover hover:text-ink'
                 }`}
               >
                 <span
