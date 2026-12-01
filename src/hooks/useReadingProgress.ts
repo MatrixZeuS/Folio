@@ -23,6 +23,9 @@ export function useReadingProgress(books: BookRecord[]) {
     try {
       const entries = await loadReadingHistory(user.uid, user.isGuest);
       setHistory(entries);
+    } catch (err) {
+      console.warn('Unable to load reading history:', err);
+      setHistory([]);
     } finally {
       setLoading(false);
     }

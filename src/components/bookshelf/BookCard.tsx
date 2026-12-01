@@ -35,12 +35,12 @@ export function BookCard({ book, onToggleFavorite, onOpenDetails }: BookCardProp
             }}
             aria-label={book.favorite ? `Remove ${book.title} from favourites` : `Add ${book.title} to favourites`}
             aria-pressed={book.favorite}
-            className={`absolute top-2 right-2 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm hover:bg-white transition-all cursor-pointer ${
-              book.favorite ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100'
+            className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/85 backdrop-blur-sm shadow-sm hover:bg-white transition-all cursor-pointer ${
+              book.favorite ? 'opacity-100' : 'opacity-90 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100'
             }`}
           >
             <Heart
-              className={`w-4 h-4 ${book.favorite ? 'text-[#B83B5E] fill-[#B83B5E]' : 'text-[#595959]'}`}
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${book.favorite ? 'text-[#B83B5E] fill-[#B83B5E]' : 'text-[#595959]'}`}
               aria-hidden="true"
             />
           </button>

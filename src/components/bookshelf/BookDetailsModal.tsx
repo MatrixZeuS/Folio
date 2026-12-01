@@ -56,9 +56,9 @@ export function BookDetailsModal({
       maxWidthClass="max-w-xl"
     >
       <div className="space-y-6">
-        <section className="flex items-start justify-between gap-5">
+        <section className="flex items-start justify-between gap-3.5 sm:gap-5">
           <div className="space-y-3 flex-1 min-w-0">
-            <h3 className="font-headline text-3xl sm:text-4xl font-semibold text-ink leading-tight text-balance">
+            <h3 className="font-headline text-2xl sm:text-4xl font-semibold text-ink leading-tight text-balance">
               {leading ? `${leading} ` : ''}
               <span className="text-accent">{accent}</span>
             </h3>
@@ -73,7 +73,7 @@ export function BookDetailsModal({
               )}
             </div>
           </div>
-          <div className="w-24 sm:w-32 shrink-0 -mt-1 rotate-3">
+          <div className="w-20 sm:w-32 shrink-0 -mt-1 rotate-3">
             <BookCover book={book} className="aspect-[2/3] shadow-xl" />
           </div>
         </section>

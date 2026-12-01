@@ -74,7 +74,7 @@ export function AccountMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] w-72 rounded-2xl bg-card border border-line shadow-pop p-2 z-50 animate-pop-in origin-top-right"
+          className="absolute right-0 top-[calc(100%+8px)] w-72 max-w-[calc(100vw-24px)] rounded-2xl bg-card border border-line shadow-pop p-2 z-50 animate-pop-in origin-top-right"
         >
           <div className="flex items-center gap-3 px-3 py-3">
             <Avatar name={user.displayName} size={40} />

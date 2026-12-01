@@ -28,7 +28,13 @@ export function TexturePicker({
       <div
         role="radiogroup"
         aria-label={label}
-        className={`grid gap-2.5 ${columns === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
+        className={`grid gap-2.5 ${
+          columns === 3
+            ? compact
+              ? 'grid-cols-3'
+              : 'grid-cols-2 sm:grid-cols-3'
+            : 'grid-cols-2'
+        }`}
       >
         {options.map((opt) => {
           const active = opt.id === value;

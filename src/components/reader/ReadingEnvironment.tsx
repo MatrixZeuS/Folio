@@ -49,7 +49,7 @@ export function ReadingEnvironment({
 
   return (
     <div
-      className={`min-h-dvh w-full relative flex flex-col px-3 sm:px-6 pb-[calc(92px+var(--safe-bottom))] overflow-x-clip transition-colors duration-200 ${rootClass}`}
+      className={`min-h-dvh w-full relative flex flex-col px-2 sm:px-6 pb-[calc(78px+var(--safe-bottom))] overflow-x-clip transition-colors duration-200 ${rootClass}`}
       data-reader-theme={surfaceTheme}
     >
       {children}

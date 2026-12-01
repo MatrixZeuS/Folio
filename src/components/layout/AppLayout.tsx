@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAuth } from '../../hooks/useAuth';
 import { NavigationBar } from './NavigationBar';
 
 interface AppLayoutProps {
@@ -9,6 +10,8 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children, onOpenUpload }: AppLayoutProps) {
+  const { user } = useAuth();
+
   return (
     <div className="min-h-dvh w-full relative flex flex-col overflow-x-clip text-ink">
       <a
@@ -20,7 +23,9 @@ export function AppLayout({ children, onOpenUpload }: AppLayoutProps) {
       <NavigationBar onOpenUpload={onOpenUpload} />
       <main
         id="main"
-        className="relative flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-tabbar flex flex-col gap-8 sm:gap-10"
+        className={`relative flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 ${
+          user ? 'pb-tabbar' : 'pb-12'
+        } flex flex-col gap-8 sm:gap-10`}
       >
         {children}
       </main>

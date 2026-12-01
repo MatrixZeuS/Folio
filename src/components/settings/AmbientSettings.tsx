@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAmbientSettings } from '../../hooks/useAmbientSettings';
@@ -6,6 +6,7 @@ import {
   APP_TEXTURES,
   PAGE_TEXTURES,
   useAppearance,
+  type TextureId,
   type ThemeMode,
 } from '../../hooks/useAppearance';
 import { useAuth } from '../../hooks/useAuth';
@@ -90,6 +91,15 @@ export function AmbientSettings() {
   const [crestId, setCrestId] = useState<CrestId>(user?.crestId || 'owl');
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [lastPageTexture, setLastPageTexture] = useState<TextureId>(
+    appearance.pageTexture !== 'none' ? appearance.pageTexture : 'vintage'
+  );
+
+  useEffect(() => {
+    if (appearance.pageTexture !== 'none') {
+      setLastPageTexture(appearance.pageTexture);
+    }
+  }, [appearance.pageTexture]);
 
   const profileDirty =
     displayName.trim() !== (user?.displayName || '') || crestId !== (user?.crestId || 'owl');
@@ -197,12 +207,29 @@ export function AmbientSettings() {
         description="How pages look and feel when you open a book. You can also change these from inside the reader."
       >
         <div className="flex flex-col gap-3">
-          <h3 className="font-title text-sm font-medium text-ink">Page texture</h3>
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className="font-title text-sm font-medium text-ink">Page texture</h3>
+              <p className="font-body text-xs text-ink-3 mt-0.5">
+                Optional tactile paper finish applied over reading pages.
+              </p>
+            </div>
+            <Switch
+              label="Optional page texture"
+              checked={appearance.pageTexture !== 'none'}
+              onChange={(enabled) =>
+                update({ pageTexture: enabled ? lastPageTexture : 'none' })
+              }
+            />
+          </div>
           <TexturePicker
             label="Page texture"
             options={PAGE_TEXTURES}
             value={appearance.pageTexture}
-            onChange={(id) => update({ pageTexture: id })}
+            onChange={(id) => {
+              if (id !== 'none') setLastPageTexture(id);
+              update({ pageTexture: id });
+            }}
             intensity={appearance.pageTextureIntensity}
             onIntensityChange={(v) => update({ pageTextureIntensity: v })}
           />

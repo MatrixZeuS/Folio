@@ -6,11 +6,13 @@ import {
   computeReadingProgressUpdate,
   deriveReadingStatistics,
   filterAndSortBooks,
+  formatBookDisplayTitle,
   getInitials,
   toRoman,
   validateBookMetadata,
   validatePasswordStrength,
   validatePdfFile,
+  validateUploadFile,
 } from './libraryLogic';
 import type { BookRecord } from '../types/book';
 
@@ -189,6 +191,17 @@ test('computeReaderPageGeometry computes high-readability single-page and spread
   assert.equal(letterSingle.width, 660);
   assert.equal(letterSingle.height, 854);
   assert.ok(letterSingle.minWidth >= 480);
+  assert.ok(letterSingle.maxWidth >= 1100);
+
+  const wideSingle = computeReaderPageGeometry({
+    aspectRatio: 1.35,
+    singlePage: true,
+    fitWidth: 1050,
+  });
+  assert.equal(wideSingle.width, 660);
+  assert.equal(wideSingle.height, Math.round(660 / 1.35));
+  assert.ok(wideSingle.maxWidth >= 1100);
+  assert.ok(wideSingle.minWidth > 1050 / 2 && wideSingle.minWidth < 1050);
 
   const clampedNarrow = computeReaderPageGeometry({
     aspectRatio: 0.2,
@@ -201,5 +214,31 @@ test('computeReaderPageGeometry computes high-readability single-page and spread
     singlePage: false,
   });
   assert.equal(spread.width, 520);
-  assert.equal(spread.height, 700);
+  assert.equal(spread.height, Math.round(520 / 0.77));
+});
+
+test('validateUploadFile accepts PDF and CBZ archives cleanly', () => {
+  assert.equal(
+    validateUploadFile({ name: 'atlas.pdf', type: 'application/pdf', size: 2048 }).format,
+    'pdf'
+  );
+  assert.equal(
+    validateUploadFile({ name: 'issue1.cbz', type: 'application/vnd.comicbook+zip', size: 4096 }).format,
+    'cbz'
+  );
+  assert.equal(
+    validateUploadFile({ name: 'bad.epub', type: 'application/epub+zip', size: 1024 }).valid,
+    false
+  );
+});
+
+test('formatBookDisplayTitle title-cases raw lowercase filenames while preserving curated casing', () => {
+  assert.equal(
+    formatBookDisplayTitle('the journey to the west volume 1'),
+    'The Journey to the West Volume 1'
+  );
+  assert.equal(
+    formatBookDisplayTitle('Compendium of Celestial Cartography'),
+    'Compendium of Celestial Cartography'
+  );
 });

@@ -154,27 +154,27 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setSelectedBook(pickPrimary)}
-            className="text-left relative rounded-3xl bg-[#F3D24F] text-[#171717] p-6 sm:p-7 min-h-[168px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
+            className="text-left relative rounded-3xl bg-[#F3D24F] text-[#171717] p-5 sm:p-7 min-h-[156px] sm:min-h-[172px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
           >
-            <div className="relative z-10 max-w-[58%] pr-2">
+            <div className="relative z-10 max-w-[64%] sm:max-w-[58%] pr-2">
               <p className="font-label text-xs font-medium opacity-85 mb-1">
                 Editor&apos;s Picks
               </p>
-              <h2 className="font-headline text-3xl sm:text-4xl font-semibold leading-tight mb-1">
+              <h2 className="font-headline text-2xl sm:text-4xl font-semibold leading-tight mb-1 text-balance">
                 Best Books for You
               </h2>
-              <p className="font-body text-sm opacity-90">
+              <p className="font-body text-xs sm:text-sm opacity-90">
                 {curatedBooks.length} curated editions to explore
               </p>
             </div>
             <div
-              className="absolute right-5 bottom-3 flex items-end pointer-events-none"
+              className="absolute right-3.5 sm:right-5 bottom-3 flex items-end pointer-events-none"
               aria-hidden="true"
             >
-              <div className="w-16 sm:w-20 -rotate-6 -mr-4">
+              <div className="w-14 sm:w-20 -rotate-6 -mr-3 sm:-mr-4">
                 <BookCover book={pickPrimary} className="aspect-[2/3] shadow-md" />
               </div>
-              <div className="w-16 sm:w-20 rotate-6 z-10">
+              <div className="w-14 sm:w-20 rotate-6 z-10">
                 <BookCover book={pickSecondary} className="aspect-[2/3] shadow-lg" />
               </div>
             </div>
@@ -185,27 +185,27 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setSelectedBook(umberFirst)}
-            className="text-left relative rounded-3xl bg-[#633D26] text-white p-6 sm:p-7 min-h-[176px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
+            className="text-left relative rounded-3xl bg-[#633D26] text-white p-5 sm:p-7 min-h-[156px] sm:min-h-[176px] overflow-hidden shadow-sm hover:-translate-y-0.5 transition-transform cursor-pointer"
           >
-            <div className="relative z-10 max-w-[58%] pr-2">
+            <div className="relative z-10 max-w-[64%] sm:max-w-[58%] pr-2">
               <p className="font-label text-xs font-medium opacity-85 mb-1">
                 Ideas that stay with you
               </p>
-              <h2 className="font-headline text-3xl sm:text-4xl font-semibold leading-tight mb-1">
+              <h2 className="font-headline text-2xl sm:text-4xl font-semibold leading-tight mb-1 text-balance">
                 Worth Reading
               </h2>
-              <p className="font-body text-sm opacity-90">
+              <p className="font-body text-xs sm:text-sm opacity-90">
                 {books.length} archive volumes available
               </p>
             </div>
             <div
-              className="absolute right-5 bottom-3 flex items-end pointer-events-none"
+              className="absolute right-3.5 sm:right-5 bottom-3 flex items-end pointer-events-none"
               aria-hidden="true"
             >
-              <div className="w-16 sm:w-20 -rotate-6 -mr-4">
+              <div className="w-14 sm:w-20 -rotate-6 -mr-3 sm:-mr-4">
                 <BookCover book={umberFirst} className="aspect-[2/3] shadow-md" />
               </div>
-              <div className="w-16 sm:w-20 rotate-3 z-10">
+              <div className="w-14 sm:w-20 rotate-3 z-10">
                 <BookCover book={umberSecond} className="aspect-[2/3] shadow-lg" />
               </div>
             </div>

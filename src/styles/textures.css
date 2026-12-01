@@ -4,28 +4,28 @@
 html[data-app-texture='grain'] body::before,
 [data-page-texture='grain'] .folio-paper-texture,
 .tex-swatch[data-texture='grain']::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.22 0 0 0 0 0.2 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.22 0 0 0 0 0.2 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 200px 200px;
 }
 
 html[data-app-texture='vintage'] body::before,
 [data-page-texture='vintage'] .folio-paper-texture,
 .tex-swatch[data-texture='vintage']::after {
-  background-image: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(140,102,40,0.16) 85%, rgba(92,62,24,0.3) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.31 0 0 0 0 0.18 0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3Ccircle cx='28' cy='42' r='0.9' fill='rgba(102,94,76,0.3)'/%3E%3Ccircle cx='144' cy='76' r='1.1' fill='rgba(140,102,40,0.28)'/%3E%3Ccircle cx='88' cy='162' r='0.8' fill='rgba(102,94,76,0.3)'/%3E%3Ccircle cx='192' cy='188' r='1.0' fill='rgba(140,102,40,0.26)'/%3E%3C/svg%3E");
+  background-image: radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(140,102,40,0.2) 84%, rgba(92,62,24,0.36) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.31 0 0 0 0 0.18 0 0 0 0.38 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3Ccircle cx='28' cy='42' r='1.0' fill='rgba(102,94,76,0.38)'/%3E%3Ccircle cx='144' cy='76' r='1.2' fill='rgba(140,102,40,0.34)'/%3E%3Ccircle cx='88' cy='162' r='0.9' fill='rgba(102,94,76,0.36)'/%3E%3Ccircle cx='192' cy='188' r='1.1' fill='rgba(140,102,40,0.32)'/%3E%3C/svg%3E");
   background-size: 100% 100%, 220px 220px;
 }
 
 html[data-app-texture='linen'] body::before,
 [data-page-texture='linen'] .folio-paper-texture,
 .tex-swatch[data-texture='linen']::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.22 0 0 0 0.42 0'/%3E%3C/filter%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.02' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.22 0 0 0 0.36 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23l)'/%3E%3Crect width='160' height='160' filter='url(%23v)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.22 0 0 0 0.52 0'/%3E%3C/filter%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.02' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.22 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23l)'/%3E%3Crect width='160' height='160' filter='url(%23v)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
 
 html[data-app-texture='laid'] body::before,
 [data-page-texture='laid'] .folio-paper-texture,
 .tex-swatch[data-texture='laid']::after {
-  background-image: repeating-linear-gradient(90deg, transparent 0 34px, rgba(80,70,55,0.16) 34px 35px), repeating-linear-gradient(0deg, rgba(80,70,55,0.09) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.22 0 0 0 0 0.2 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: repeating-linear-gradient(90deg, transparent 0 34px, rgba(80,70,55,0.22) 34px 35px), repeating-linear-gradient(0deg, rgba(80,70,55,0.13) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.22 0 0 0 0 0.2 0 0 0 0.42 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 35px 100%, 100% 3px, 200px 200px;
 }
 
@@ -66,9 +66,9 @@ html[data-theme='dark'][data-app-texture] body::before {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
   mix-blend-mode: multiply;
-  opacity: var(--page-texture-opacity, 0.8);
+  opacity: var(--page-texture-opacity, 0.85);
 }
 [data-page-texture='none'] .folio-paper-texture { display: none; }
 
@@ -76,10 +76,22 @@ html[data-theme='dark'][data-app-texture] body::before {
 .tex-swatch {
   position: relative;
   overflow: hidden;
-  background: #fbf9f4;
+  background: #ffffff;
+}
+.tex-swatch[data-texture='grain'] {
+  background: #fcfbf8;
 }
 .tex-swatch[data-texture='vintage'] {
-  background: radial-gradient(ellipse at 50% 45%, #f7eedd 0%, #efe1c6 75%, #decaa6 100%);
+  background: radial-gradient(ellipse at 50% 45%, #fbf7ee 0%, #efe1c6 75%, #decaa6 100%);
+}
+.tex-swatch[data-texture='linen'] {
+  background: #f9f7f2;
+}
+.tex-swatch[data-texture='laid'] {
+  background: #faf7ef;
+}
+.tex-swatch[data-texture='speckle'] {
+  background: #f6f4ef;
 }
 .tex-swatch::after {
   content: '';

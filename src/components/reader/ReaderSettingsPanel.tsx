@@ -1,4 +1,4 @@
-import type React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PAGE_TEXTURES, type TextureId } from '../../hooks/useAppearance';
 import { TexturePicker } from '../settings/TexturePicker';
@@ -95,6 +95,15 @@ export function ReaderSettingsPanel(props: ReaderSettingsPanelProps) {
     soundEnabled, onToggleSound, pageTurnPhysics, onTogglePhysics,
   } = props;
 
+  const [lastTexture, setLastTexture] = useState<TextureId>(
+    pageTexture !== 'none' ? pageTexture : 'vintage'
+  );
+  useEffect(() => {
+    if (pageTexture !== 'none') setLastTexture(pageTexture);
+  }, [pageTexture]);
+
+  const textureEnabled = pageTexture !== 'none';
+
   return (
     <ReaderPanel open={open} onClose={onClose} title="Reading settings">
       <Section title="Background">
@@ -126,11 +135,20 @@ export function ReaderSettingsPanel(props: ReaderSettingsPanelProps) {
       </Section>
 
       <Section title="Page texture">
+        <ToggleRow
+          label="Paper texture overlay"
+          hint="Optional grain, linen, laid, or vintage finish"
+          checked={textureEnabled}
+          onToggle={() => onSelectTexture(textureEnabled ? 'none' : lastTexture)}
+        />
         <TexturePicker
           label="Page texture"
           options={PAGE_TEXTURES}
           value={pageTexture}
-          onChange={onSelectTexture}
+          onChange={(t) => {
+            if (t !== 'none') setLastTexture(t);
+            onSelectTexture(t);
+          }}
           intensity={textureIntensity}
           onIntensityChange={onTextureIntensity}
           compact

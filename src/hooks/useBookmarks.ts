@@ -22,6 +22,9 @@ export function useBookmarks(bookId?: string) {
     try {
       const all = await loadBookmarks(user.uid, user.isGuest);
       setBookmarks(all);
+    } catch (err) {
+      console.warn('Unable to load bookmarks:', err);
+      setBookmarks([]);
     } finally {
       setLoading(false);
     }

@@ -61,11 +61,16 @@ interface FlipBookProps {
   }) => void;
 }
 
-/** Widest the book may be so the whole page fits between the toolbar and bottom bar. */
-function fitWidthFor(aspectRatio: number, singlePage: boolean): number {
-  const chrome = window.innerWidth < 640 ? 180 : 250;
-  const availableHeight = Math.max(320, window.innerHeight - chrome);
-  return Math.max(260, Math.floor(availableHeight * aspectRatio * (singlePage ? 1 : 2)));
+/** Widest the book may be so the whole page fills the viewport comfortably between toolbar and bottom bar. */
+function fitWidthFor(aspectRatio: number, singlePage: boolean, zoomed = false): number {
+  const isMobile = window.innerWidth < 640;
+  const chrome = isMobile ? 136 : 164;
+  const availableHeight = Math.max(360, window.innerHeight - chrome);
+  const rawWidth = Math.floor(availableHeight * aspectRatio * (singlePage ? 1 : 2));
+  const maxViewportWidth = Math.max(280, window.innerWidth - (isMobile ? 16 : 64));
+  const maxCap = singlePage ? 1140 : 1240;
+  const base = Math.max(260, Math.min(rawWidth, maxViewportWidth, maxCap));
+  return zoomed ? Math.round(base * 1.28) : base;
 }
 
 export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipBook(
@@ -109,21 +114,25 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
   const [effectiveTotalPages, setEffectiveTotalPages] = useState(book.totalPages);
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  // Keep the book fitted to the viewport height when the window resizes / goes full screen
-  useEffect(() => {
-    const onResize = () => {
-      const wrapper = wrapperRef.current;
-      if (!wrapper || !ready) return;
-      wrapper.style.width = `${fitWidthFor(aspectRef.current, singlePageRef.current)}px`;
-      try {
-        pageFlipRef.current?.update();
-      } catch {
-        // ignore
-      }
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+  // Keep the book fitted to the viewport height & zoom state
+  const applySizing = useCallback(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper || !ready) return;
+    const isZoomed = zoomRef.current > 1;
+    wrapper.style.width = `${fitWidthFor(aspectRef.current, singlePageRef.current, isZoomed)}px`;
+    wrapper.style.maxWidth = isZoomed ? 'none' : '100%';
+    try {
+      pageFlipRef.current?.update();
+    } catch {
+      // ignore
+    }
   }, [ready]);
+
+  useEffect(() => {
+    applySizing();
+    window.addEventListener('resize', applySizing);
+    return () => window.removeEventListener('resize', applySizing);
+  }, [applySizing, zoom]);
 
   // Reset active folio only when switching to a different book
   useEffect(() => {
@@ -339,11 +348,13 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
       const backCoverIndex = pageElements.length;
       pageElements.push(createBackHardcoverElement(book));
 
-      const fitWidth = fitWidthFor(aspectRatio, singlePage);
+      const isZoomed = zoomRef.current > 1;
+      const baseFitWidth = fitWidthFor(aspectRatio, singlePage, false);
+      const fitWidth = isZoomed ? Math.round(baseFitWidth * 1.28) : baseFitWidth;
       aspectRef.current = aspectRatio;
       wrapper.style.width = `${fitWidth}px`;
-      wrapper.style.maxWidth = '100%';
-      const geometry = computeReaderPageGeometry({ aspectRatio, singlePage, fitWidth });
+      wrapper.style.maxWidth = isZoomed ? 'none' : '100%';
+      const geometry = computeReaderPageGeometry({ aspectRatio, singlePage, fitWidth: baseFitWidth });
 
       const pf = new PageFlip(host, {
         width: geometry.width,
@@ -527,7 +538,7 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
         className={`w-full mx-auto select-none ${
           singlePage ? 'folio-single-host' : ''
         }`}
-        style={{ minHeight: singlePage ? '360px' : '420px' }}
+        style={!ready ? { minHeight: singlePage ? '360px' : '420px' } : undefined}
       />
     </div>
   );

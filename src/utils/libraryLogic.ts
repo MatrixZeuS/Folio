@@ -287,6 +287,23 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+export function formatBookDisplayTitle(title: string): string {
+  const trimmed = title.trim();
+  if (!trimmed) return 'Untitled Volume';
+  // If user/filename is entirely lowercase, format nicely in title case for display
+  if (trimmed === trimmed.toLowerCase() && /[a-z]/.test(trimmed)) {
+    const minorWords = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'via', 'with']);
+    return trimmed
+      .split(/\s+/)
+      .map((word, idx) => {
+        if (idx > 0 && minorWords.has(word)) return word;
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      })
+      .join(' ');
+  }
+  return trimmed;
+}
+
 export interface ReaderPageGeometry {
   width: number;
   height: number;
@@ -305,29 +322,34 @@ export function computeReaderPageGeometry(params: {
   const rawAspect = Number.isFinite(params.aspectRatio) && params.aspectRatio > 0
     ? params.aspectRatio
     : 0.75;
-  const clampedAspect = Math.max(0.65, Math.min(1.45, rawAspect));
+  const clampedAspect = Math.max(0.65, Math.min(1.5, rawAspect));
 
   if (params.singlePage) {
     const width = 660;
     const height = Math.round(width / clampedAspect);
+    const computedMinWidth = params.fitWidth
+      ? Math.max(300, Math.ceil(params.fitWidth * 0.68) + 16)
+      : 480;
     return {
       width,
       height,
-      // Keep minWidth above half the container so StPageFlip stays in portrait (single page)
-      minWidth: params.fitWidth ? Math.min(480, Math.ceil(params.fitWidth / 2) + 10) : 480,
-      maxWidth: 720,
-      minHeight: 360,
-      maxHeight: 1100,
+      // Keep minWidth above half the zoomed container so StPageFlip stays in single-page portrait mode
+      minWidth: computedMinWidth,
+      maxWidth: 1480,
+      minHeight: 340,
+      maxHeight: 1400,
     };
   }
 
+  const width = 520;
+  const height = Math.round(width / clampedAspect);
   return {
-    width: 520,
-    height: 700,
+    width,
+    height,
     minWidth: 270,
-    maxWidth: 620,
-    minHeight: 370,
-    maxHeight: 820,
+    maxWidth: 900,
+    minHeight: 340,
+    maxHeight: 1200,
   };
 }
 

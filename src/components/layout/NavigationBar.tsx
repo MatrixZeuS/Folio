@@ -109,7 +109,7 @@ function MobileTabBar() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `group flex-1 flex flex-col items-center justify-center gap-1 font-label text-[11px] font-medium transition-colors ${
+                `group flex-1 flex flex-col items-center justify-center gap-0.5 px-0.5 font-label text-[10.5px] sm:text-[11px] font-medium transition-colors ${
                   isActive ? 'text-ink' : 'text-ink-3'
                 }`
               }
@@ -117,13 +117,13 @@ function MobileTabBar() {
               {({ isActive }) => (
                 <>
                   <span
-                    className={`inline-flex items-center justify-center w-12 h-7 rounded-full transition-colors ${
+                    className={`inline-flex items-center justify-center w-11 sm:w-12 h-7 rounded-full transition-colors ${
                       isActive ? 'bg-chip-hover' : 'group-active:bg-chip'
                     }`}
                   >
                     <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
                   </span>
-                  <span>{shortLabel}</span>
+                  <span className="truncate max-w-full">{shortLabel}</span>
                 </>
               )}
             </NavLink>

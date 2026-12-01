@@ -174,7 +174,6 @@ export function BookReader({
         ? `Pages ${currentFolio}–${currentFolio + 1} of ${book.totalPages}`
         : `Page ${currentFolio} of ${book.totalPages}`;
 
-  const zoomScale = zoomed ? (preferences.defaultZoom >= 1.5 ? 1.35 : 1.22) : 1;
   const showSpreadSpine = !singlePage && orientation === 'landscape' && !isFrontCover && !isBackCover;
   const togglePanel = (p: Panel) => setPanel((cur) => (cur === p ? 'none' : p));
 
@@ -200,20 +199,17 @@ export function BookReader({
         onToggleSettings={() => togglePanel('settings')}
       />
 
-      <main className="relative w-full flex-1 flex flex-col items-center justify-center py-3 sm:py-6">
+      <main className="relative w-full flex-1 flex flex-col items-center justify-center py-2 sm:py-4">
         <section
           aria-label={`Reading ${book.title}`}
-          className={`relative w-full mx-auto max-w-[1280px] ${
-            zoomed ? 'overflow-x-auto' : ''
+          className={`relative w-full mx-auto max-w-[1360px] ${
+            zoomed ? 'overflow-x-auto pb-2' : ''
           }`}
         >
           <div
-            className="relative w-fit max-w-full mx-auto sm:rounded-2xl sm:bg-card sm:border sm:border-line/80 sm:p-3 sm:shadow-card transition-transform duration-300"
-            style={{
-              transform: zoomScale !== 1 ? `scale(${zoomScale})` : undefined,
-              transformOrigin: 'top center',
-              marginBottom: zoomed ? '140px' : undefined,
-            }}
+            className={`relative w-fit ${
+              zoomed ? '' : 'max-w-full'
+            } mx-auto sm:rounded-2xl sm:bg-card sm:border sm:border-line/80 sm:p-2.5 sm:shadow-card`}
           >
             <div className="relative rounded-lg overflow-hidden shadow-[0_12px_32px_-14px_rgba(0,0,0,0.45)] sm:shadow-none">
               <FlipBook
@@ -221,7 +217,7 @@ export function BookReader({
                 book={book}
                 ownerId={book.ownerId || user?.uid || 'guest'}
                 initialFolio={book.currentPage || 1}
-                zoom={zoomed ? 1.5 : 1}
+                zoom={zoomed ? (preferences.defaultZoom >= 1.5 ? 1.5 : 1.35) : 1}
                 singlePage={singlePage}
                 pageTexture={appearance.pageTexture}
                 textureIntensity={appearance.pageTextureIntensity}
@@ -237,7 +233,7 @@ export function BookReader({
             </div>
           </div>
         </section>
-        <p className="hidden md:block mt-4 font-label text-[11px] text-ink-3">
+        <p className="hidden md:block mt-2.5 font-label text-[11px] text-ink-3">
           Tip: ← → to turn pages · F for full screen
         </p>
       </main>

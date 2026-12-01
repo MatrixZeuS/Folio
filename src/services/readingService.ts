@@ -4,7 +4,6 @@ import {
   doc,
   getDocs,
   increment,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -149,13 +148,9 @@ export async function loadReadingHistory(
 
   const path = `users/${uid}/readingHistory`;
   try {
-    const q = query(
-      collection(db, path),
-      where('ownerId', '==', uid),
-      orderBy('timestamp', 'desc')
-    );
+    const q = query(collection(db, path), where('ownerId', '==', uid));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => {
+    const items = snap.docs.map((d) => {
       const data = d.data();
       const ts = data.timestamp?.toDate
         ? data.timestamp.toDate().toISOString()
@@ -171,6 +166,7 @@ export async function loadReadingHistory(
         timestamp: ts,
       };
     });
+    return items.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, path);
   }

@@ -32,17 +32,17 @@ export function CoverCustomizer({
 }: CoverCustomizerProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 sm:gap-4">
         {previewDataUrl !== undefined && (
-          <div className="w-20 shrink-0 space-y-1.5 text-center">
+          <div className="w-16 sm:w-20 shrink-0 space-y-1.5 text-center">
             {previewDataUrl ? (
               <img
                 src={previewDataUrl}
                 alt="Cover preview"
-                className="w-20 h-28 object-cover rounded-[6px] shadow-md border border-line bg-paper"
+                className="w-16 h-24 sm:w-20 sm:h-28 object-cover rounded-[6px] shadow-md border border-line bg-paper"
               />
             ) : (
-              <div className="w-20 h-28 rounded-[6px] border border-line bg-paper flex items-center justify-center p-2 text-center">
+              <div className="w-16 h-24 sm:w-20 sm:h-28 rounded-[6px] border border-line bg-paper flex items-center justify-center p-2 text-center">
                 <span className="font-headline text-xs text-ink-3">
                   Cover preview
                 </span>

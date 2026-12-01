@@ -193,7 +193,7 @@ export function CollectionPage({
                         {book.currentPage || 1}/{book.totalPages} · {pct}%
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => openEditModal(book)}

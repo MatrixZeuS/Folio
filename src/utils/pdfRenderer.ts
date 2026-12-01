@@ -15,7 +15,7 @@ export interface InspectedPdfResult {
   previewDataUrl: string;
 }
 
-const MAX_RENDER_DIM = 2200;
+const MAX_RENDER_DIM = 2400;
 const MAX_CACHE_PAGES = 11;
 
 function getPdfBaseDocumentParams() {
@@ -162,11 +162,11 @@ export class PdfDocumentRenderer {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const targetDisplayWidth = singlePage
         ? zoom >= 1.4
-          ? 1240
-          : 900
+          ? 1440
+          : 1080
         : zoom >= 1.4
-          ? 840
-          : 600;
+          ? 920
+          : 680;
       let scale = (targetDisplayWidth * dpr) / baseWidth;
 
       // Cap canvas dimensions to prevent memory exhaustion on large PDFs
