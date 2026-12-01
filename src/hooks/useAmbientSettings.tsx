@@ -37,18 +37,21 @@ export function AmbientSettingsProvider({
   children: React.ReactNode;
 }) {
   const { user, setLocalUserPatch } = useAuth();
+  const uid = user?.uid;
+  const isGuest = Boolean(user?.isGuest);
+  const userPreferences = user?.preferences;
 
   const [preferences, setPreferences] = useState<AmbientPreferences>(() =>
     readJsonStorage<AmbientPreferences>(LOCAL_PREFS_KEY, DEFAULT_PREFERENCES)
   );
 
-  // Sync preferences when user profile loads
+  // Sync preferences when user profile or preferences change
   useEffect(() => {
-    if (user?.preferences) {
-      setPreferences(user.preferences);
-      writeJsonStorage(LOCAL_PREFS_KEY, user.preferences);
+    if (userPreferences) {
+      setPreferences(userPreferences);
+      writeJsonStorage(LOCAL_PREFS_KEY, userPreferences);
     }
-  }, [user]);
+  }, [uid, userPreferences]);
 
   // Keep Web Audio engine synchronized
   useEffect(() => {
@@ -61,16 +64,16 @@ export function AmbientSettingsProvider({
       writeJsonStorage(LOCAL_PREFS_KEY, next);
       audioEngine.setEnabled(next.soundEnabled);
 
-      if (user) {
+      if (uid) {
         setLocalUserPatch({ preferences: next });
-        if (user.isGuest) {
+        if (isGuest) {
           updateGuestProfile({ preferences: next });
         } else {
-          await updateUserPreferencesInFirestore(user.uid, next);
+          await updateUserPreferencesInFirestore(uid, next);
         }
       }
     },
-    [user, setLocalUserPatch]
+    [uid, isGuest, setLocalUserPatch]
   );
 
   const setEnvironment = useCallback(

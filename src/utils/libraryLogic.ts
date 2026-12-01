@@ -265,6 +265,16 @@ export function computeLazyPageWindow(
   return pages;
 }
 
+export function orderPagesFromCenter(pages: number[], centerPage: number): number[] {
+  return [...pages].sort((a, b) => {
+    const da = Math.abs(a - centerPage);
+    const db = Math.abs(b - centerPage);
+    if (da !== db) return da - db;
+    // Prefer forward pages before backward pages at equal distance
+    return b - a;
+  });
+}
+
 export function validatePasswordStrength(password: string): {
   valid: boolean;
   message?: string;

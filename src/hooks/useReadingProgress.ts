@@ -10,18 +10,20 @@ import { useAuth } from './useAuth';
 
 export function useReadingProgress(books: BookRecord[]) {
   const { user, authReady, setLocalUserPatch } = useAuth();
+  const uid = user?.uid;
+  const isGuest = Boolean(user?.isGuest);
   const [history, setHistory] = useState<ReadingHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refreshHistory = useCallback(async () => {
-    if (!authReady || !user) {
+    if (!authReady || !uid) {
       setHistory([]);
       setLoading(false);
       return;
     }
     setLoading(true);
     try {
-      const entries = await loadReadingHistory(user.uid, user.isGuest);
+      const entries = await loadReadingHistory(uid, isGuest);
       setHistory(entries);
     } catch (err) {
       console.warn('Unable to load reading history:', err);
@@ -29,7 +31,7 @@ export function useReadingProgress(books: BookRecord[]) {
     } finally {
       setLoading(false);
     }
-  }, [authReady, user]);
+  }, [authReady, uid, isGuest]);
 
   useEffect(() => {
     void refreshHistory();
@@ -37,25 +39,25 @@ export function useReadingProgress(books: BookRecord[]) {
 
   const recordPagesViewed = useCallback(
     async (book: BookRecord, newPagesViewed: number[]) => {
-      if (!user) return null;
+      if (!uid) return null;
       const result = await recordReadingProgress({
-        uid: user.uid,
-        isGuest: user.isGuest,
+        uid,
+        isGuest,
         book,
         newPagesViewed,
       });
 
       if (result.newlyReadDelta > 0 || result.newlyCompleted) {
-        setLocalUserPatch({
-          totalPagesRead: (user.totalPagesRead || 0) + result.newlyReadDelta,
+        setLocalUserPatch((prev) => ({
+          totalPagesRead: (prev.totalPagesRead || 0) + result.newlyReadDelta,
           booksCompleted:
-            (user.booksCompleted || 0) + (result.newlyCompleted ? 1 : 0),
-        });
+            (prev.booksCompleted || 0) + (result.newlyCompleted ? 1 : 0),
+        }));
       }
 
       return result;
     },
-    [user, setLocalUserPatch]
+    [uid, isGuest, setLocalUserPatch]
   );
 
   const statistics: ReadingStatistics = deriveReadingStatistics(

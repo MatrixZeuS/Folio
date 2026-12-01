@@ -16,6 +16,7 @@ import { generateCuratedPageDataUrl } from '../../utils/canvasBookGenerator';
 import {
   computeLazyPageWindow,
   computeReaderPageGeometry,
+  orderPagesFromCenter,
 } from '../../utils/libraryLogic';
 import { CbzDocumentRenderer } from '../../utils/cbzReader';
 import { PdfDocumentRenderer } from '../../utils/pdfRenderer';
@@ -163,7 +164,10 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
 
       const activeZoom = zoomRef.current;
       const isSingle = singlePageRef.current;
-      const windowPages = computeLazyPageWindow(centerPage, totalPages, 3);
+      const windowPages = orderPagesFromCenter(
+        computeLazyPageWindow(centerPage, totalPages, 3),
+        centerPage
+      );
 
       // Clear distant slot images outside ±8 window to bound DOM image memory
       for (const [pNum, slot] of slotsRef.current.entries()) {
@@ -435,10 +439,6 @@ export const FlipBook = forwardRef<FlipBookHandle, FlipBookProps>(function FlipB
       });
 
       pf.loadFromHTML(pageElements);
-
-      if (isDoc) {
-        void renderPdfWindow(startFlipIndex, total);
-      }
 
       if (!disposed) {
         setReady(true);

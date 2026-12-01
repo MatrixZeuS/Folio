@@ -9,18 +9,20 @@ import { useAuth } from './useAuth';
 
 export function useBookmarks(bookId?: string) {
   const { user, authReady } = useAuth();
+  const uid = user?.uid;
+  const isGuest = Boolean(user?.isGuest);
   const [bookmarks, setBookmarks] = useState<BookmarkRecord[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refreshBookmarks = useCallback(async () => {
-    if (!authReady || !user) {
+    if (!authReady || !uid) {
       setBookmarks([]);
       setLoading(false);
       return;
     }
     setLoading(true);
     try {
-      const all = await loadBookmarks(user.uid, user.isGuest);
+      const all = await loadBookmarks(uid, isGuest);
       setBookmarks(all);
     } catch (err) {
       console.warn('Unable to load bookmarks:', err);
@@ -28,7 +30,7 @@ export function useBookmarks(bookId?: string) {
     } finally {
       setLoading(false);
     }
-  }, [authReady, user]);
+  }, [authReady, uid, isGuest]);
 
   useEffect(() => {
     void refreshBookmarks();
@@ -42,10 +44,10 @@ export function useBookmarks(bookId?: string) {
 
   const saveBookmark = useCallback(
     async (targetBookId: string, pageNumber: number, label?: string) => {
-      if (!user) return null;
+      if (!uid) return null;
       const created = await addBookmark({
-        uid: user.uid,
-        isGuest: user.isGuest,
+        uid,
+        isGuest,
         bookId: targetBookId,
         pageNumber,
         label,
@@ -58,16 +60,16 @@ export function useBookmarks(bookId?: string) {
       ]);
       return created;
     },
-    [user]
+    [uid, isGuest]
   );
 
   const deleteBookmarkById = useCallback(
     async (bookmarkId: string) => {
-      if (!user) return;
+      if (!uid) return;
       setBookmarks((prev) => prev.filter((b) => b.bookmarkId !== bookmarkId));
-      await removeBookmark(user.uid, user.isGuest, bookmarkId);
+      await removeBookmark(uid, isGuest, bookmarkId);
     },
-    [user]
+    [uid, isGuest]
   );
 
   return {

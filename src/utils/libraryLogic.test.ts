@@ -10,6 +10,7 @@ import {
   filterAndSortBooks,
   formatBookDisplayTitle,
   getInitials,
+  orderPagesFromCenter,
   toRoman,
   validateBookMetadata,
   validatePasswordStrength,
@@ -262,5 +263,9 @@ test('extractAuthErrorCode safely extracts Firebase auth error codes', () => {
   assert.equal(extractAuthErrorCode({ code: 'auth/unauthorized-domain' }), 'auth/unauthorized-domain');
   assert.equal(extractAuthErrorCode(new Error('plain')), undefined);
   assert.equal(extractAuthErrorCode(null), undefined);
+});
+
+test('orderPagesFromCenter prioritizes center page then forward neighbors', () => {
+  assert.deepEqual(orderPagesFromCenter([7, 8, 9, 10, 11, 12, 13], 10), [10, 11, 9, 12, 8, 13, 7]);
 });
 

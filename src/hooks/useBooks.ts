@@ -11,12 +11,14 @@ import { useAuth } from './useAuth';
 
 export function useBooks() {
   const { user, authReady } = useAuth();
+  const uid = user?.uid;
+  const isGuest = Boolean(user?.isGuest);
   const [books, setBooks] = useState<BookRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const refreshBooks = useCallback(async () => {
-    if (!authReady || !user) {
+    if (!authReady || !uid) {
       setBooks([]);
       setLoading(false);
       return;
@@ -24,14 +26,14 @@ export function useBooks() {
     setLoading(true);
     setError(null);
     try {
-      const loaded = await loadUserBooks(user.uid, user.isGuest);
+      const loaded = await loadUserBooks(uid, isGuest);
       setBooks(loaded);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load archive volumes.');
     } finally {
       setLoading(false);
     }
-  }, [authReady, user]);
+  }, [authReady, uid, isGuest]);
 
   useEffect(() => {
     void refreshBooks();
@@ -39,7 +41,7 @@ export function useBooks() {
 
   const handleToggleFavorite = useCallback(
     async (bookId: string) => {
-      if (!user) return;
+      if (!uid) return;
       const target = books.find((b) => b.bookId === bookId);
       if (!target) return;
       const nextFav = !target.favorite;
@@ -47,7 +49,7 @@ export function useBooks() {
         prev.map((b) => (b.bookId === bookId ? { ...b, favorite: nextFav } : b))
       );
       try {
-        await toggleBookFavorite(user.uid, user.isGuest, bookId, nextFav);
+        await toggleBookFavorite(uid, isGuest, bookId, nextFav);
       } catch (err) {
         // Revert on failure
         setBooks((prev) =>
@@ -56,7 +58,7 @@ export function useBooks() {
         throw err;
       }
     },
-    [books, user]
+    [books, uid, isGuest]
   );
 
   const handleBindPdf = useCallback(
@@ -69,16 +71,16 @@ export function useBooks() {
       format?: 'pdf' | 'cbz';
       onProgress?: (pct: number) => void;
     }) => {
-      if (!user) throw new Error('Scholar session required to bind a manuscript.');
+      if (!uid) throw new Error('Scholar session required to bind a manuscript.');
       const created = await bindPdfBook({
-        uid: user.uid,
-        isGuest: user.isGuest,
+        uid,
+        isGuest,
         ...params,
       });
       setBooks((prev) => [created, ...prev]);
       return created;
     },
-    [user]
+    [uid, isGuest]
   );
 
   const handleUpdateBook = useCallback(
@@ -91,22 +93,22 @@ export function useBooks() {
         coverColor: BookRecord['coverColor'];
       }
     ) => {
-      if (!user) return;
-      await updateBookDetails(user.uid, user.isGuest, bookId, updates);
+      if (!uid) return;
+      await updateBookDetails(uid, isGuest, bookId, updates);
       setBooks((prev) =>
         prev.map((b) => (b.bookId === bookId ? { ...b, ...updates } : b))
       );
     },
-    [user]
+    [uid, isGuest]
   );
 
   const handleDeleteBook = useCallback(
     async (book: BookRecord) => {
-      if (!user) return;
-      await deleteUserBook(user.uid, user.isGuest, book);
+      if (!uid) return;
+      await deleteUserBook(uid, isGuest, book);
       setBooks((prev) => prev.filter((b) => b.bookId !== book.bookId));
     },
-    [user]
+    [uid, isGuest]
   );
 
   const patchLocalBook = useCallback((updated: BookRecord) => {

@@ -47,7 +47,9 @@ interface AuthContextValue {
   enterGuest: () => UserProfile;
   signOut: () => Promise<void>;
   updateIdentity: (displayName: string, crestId: CrestId) => Promise<void>;
-  setLocalUserPatch: (patch: Partial<UserProfile>) => void;
+  setLocalUserPatch: (
+    patch: Partial<UserProfile> | ((prev: UserProfile) => Partial<UserProfile>)
+  ) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -176,16 +178,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [user]
   );
 
-  const setLocalUserPatch = useCallback((patch: Partial<UserProfile>) => {
-    setUser((prev) => {
-      if (!prev) return prev;
-      const next = { ...prev, ...patch };
-      if (prev.isGuest) {
-        updateGuestProfile(patch);
-      }
-      return next;
-    });
-  }, []);
+  const setLocalUserPatch = useCallback(
+    (patch: Partial<UserProfile> | ((prev: UserProfile) => Partial<UserProfile>)) => {
+      setUser((prev) => {
+        if (!prev) return prev;
+        const resolved = typeof patch === 'function' ? patch(prev) : patch;
+        const next = { ...prev, ...resolved };
+        if (prev.isGuest) {
+          updateGuestProfile(resolved);
+        }
+        return next;
+      });
+    },
+    []
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({
