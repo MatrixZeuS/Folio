@@ -5,6 +5,7 @@ import {
   computeLazyPageWindow,
   computeReaderPageGeometry,
   computeReadingProgressUpdate,
+  consolidateHistoryByBook,
   deriveReadingStatistics,
   extractAuthErrorCode,
   filterAndSortBooks,
@@ -267,5 +268,70 @@ test('extractAuthErrorCode safely extracts Firebase auth error codes', () => {
 
 test('orderPagesFromCenter prioritizes center page then forward neighbors', () => {
   assert.deepEqual(orderPagesFromCenter([7, 8, 9, 10, 11, 12, 13], 10), [10, 11, 9, 12, 8, 13, 7]);
+});
+
+test('consolidateHistoryByBook collapses multiple page logs into one entry per book', () => {
+  const logs = [
+    {
+      historyId: 'h1',
+      ownerId: 'u1',
+      bookId: 'celestial-cartography-1884',
+      bookTitle: 'Compendium of Celestial Cartography',
+      pageNumber: 1,
+      pagesRead: 1,
+      totalPages: 14,
+      timestamp: '2026-02-01T10:00:00.000Z',
+    },
+    {
+      historyId: 'h2',
+      ownerId: 'u1',
+      bookId: 'celestial-cartography-1884',
+      bookTitle: 'Compendium of Celestial Cartography',
+      pageNumber: 3,
+      pagesRead: 2,
+      totalPages: 14,
+      timestamp: '2026-02-01T10:01:00.000Z',
+    },
+    {
+      historyId: 'h3',
+      ownerId: 'u1',
+      bookId: 'botanicals-old-world',
+      bookTitle: 'Botanicals of the Old World',
+      pageNumber: 14,
+      pagesRead: 14,
+      totalPages: 14,
+      timestamp: '2026-02-05T10:00:00.000Z',
+    },
+    {
+      historyId: 'h4',
+      ownerId: 'u1',
+      bookId: 'deleted-book',
+      bookTitle: 'Lost Treatise',
+      pageNumber: 5,
+      pagesRead: 5,
+      totalPages: 20,
+      timestamp: '2026-01-15T09:00:00.000Z',
+    },
+    {
+      historyId: 'h5',
+      ownerId: 'u1',
+      bookId: 'deleted-book',
+      bookTitle: 'Lost Treatise',
+      pageNumber: 8,
+      pagesRead: 3,
+      totalPages: 20,
+      timestamp: '2026-01-15T09:00:00.000Z',
+    },
+  ];
+
+  const consolidated = consolidateHistoryByBook(logs, sampleBooks);
+  assert.equal(consolidated.length, 3);
+  assert.equal(consolidated[0].bookId, 'botanicals-old-world');
+  assert.equal(consolidated[1].bookId, 'celestial-cartography-1884');
+  // Reflects linked book's latest currentPage (4) and accumulated pagesRead (3)
+  assert.equal(consolidated[1].pageNumber, 4);
+  assert.equal(consolidated[1].pagesRead, 3);
+  assert.equal(consolidated[2].bookId, 'deleted-book');
+  assert.equal(consolidated[2].pageNumber, 8);
 });
 

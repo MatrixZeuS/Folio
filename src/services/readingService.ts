@@ -20,6 +20,7 @@ const GUEST_BOOKMARKS_KEY = 'af_guest_bookmarks';
 const GUEST_HISTORY_KEY = 'af_guest_history';
 const GUEST_VISITED_KEY = 'af_guest_visited_pages';
 const GUEST_BOOKS_KEY = 'af_guest_books';
+const lastFirestoreHistoryWriteMs = new Map<string, number>();
 
 function getVisitedStorageKey(uid: string, isGuest: boolean): string {
   return isGuest ? GUEST_VISITED_KEY : `af_visited_pages_${uid}`;
@@ -217,33 +218,20 @@ export async function recordReadingProgress(params: {
 
     if (calc.newlyReadDelta > 0 || !params.book.lastOpened) {
       const history = readJsonStorage<ReadingHistoryEntry[]>(GUEST_HISTORY_KEY, []);
+      const existingIdx = history.findIndex((h) => h.bookId === updatedBook.bookId);
+      const prevEntry = existingIdx >= 0 ? history[existingIdx] : undefined;
       const entry: ReadingHistoryEntry = {
-        historyId: `hist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        historyId: prevEntry?.historyId || `hist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         ownerId: 'guest',
         bookId: updatedBook.bookId,
         bookTitle: updatedBook.title,
         pageNumber: updatedBook.currentPage,
-        pagesRead: calc.newlyReadDelta,
+        pagesRead: (prevEntry?.pagesRead || 0) + calc.newlyReadDelta,
         totalPages: updatedBook.totalPages,
         timestamp: now,
       };
-      // Coalesce rapid flips in same book within 30 seconds to keep timeline clean
-      const latest = history[0];
-      if (
-        latest &&
-        latest.bookId === entry.bookId &&
-        Date.now() - new Date(latest.timestamp).getTime() < 30000
-      ) {
-        history[0] = {
-          ...latest,
-          pageNumber: entry.pageNumber,
-          pagesRead: latest.pagesRead + entry.pagesRead,
-          timestamp: now,
-        };
-        writeJsonStorage(GUEST_HISTORY_KEY, history.slice(0, 60));
-      } else {
-        writeJsonStorage(GUEST_HISTORY_KEY, [entry, ...history].slice(0, 60));
-      }
+      const others = history.filter((h) => h.bookId !== updatedBook.bookId);
+      writeJsonStorage(GUEST_HISTORY_KEY, [entry, ...others].slice(0, 60));
     }
 
     return {
@@ -282,9 +270,13 @@ export async function recordReadingProgress(params: {
     }
   }
 
-  // Append history entry when new pages are read or book is first opened
-  if (calc.newlyReadDelta > 0 || !params.book.lastOpened) {
-    const historyId = `hist-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  // Append history entry at most once per 30s per book to avoid per-page log spam
+  const throttleKey = `${params.uid}:${updatedBook.bookId}`;
+  const lastLoggedAt = lastFirestoreHistoryWriteMs.get(throttleKey) || 0;
+  const nowMs = Date.now();
+  if ((calc.newlyReadDelta > 0 || !params.book.lastOpened) && nowMs - lastLoggedAt >= 30000) {
+    lastFirestoreHistoryWriteMs.set(throttleKey, nowMs);
+    const historyId = `hist-${nowMs}-${Math.random().toString(36).slice(2, 7)}`;
     const histPath = `users/${params.uid}/readingHistory/${historyId}`;
     try {
       await setDoc(doc(db, 'users', params.uid, 'readingHistory', historyId), {

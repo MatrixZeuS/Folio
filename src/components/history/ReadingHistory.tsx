@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import type { BookRecord } from '../../types/book';
 import type { ReadingHistoryEntry, ReadingStatistics } from '../../types/reading';
-import { toRoman } from '../../utils/libraryLogic';
+import { consolidateHistoryByBook, formatBookDisplayTitle, toRoman } from '../../utils/libraryLogic';
 import { BookCover } from '../bookshelf/BookCover';
 import { PageHeader } from '../common/PageHeader';
 import { EmptyState } from '../common/EmptyState';
@@ -49,16 +49,14 @@ export function ReadingHistory({
   const { user } = useAuth();
   const bookMap = new Map(books.map((b) => [b.bookId, b]));
 
-  const sortedHistory = [...history].sort((a, b) =>
-    (b.timestamp || '').localeCompare(a.timestamp || '')
-  );
+  const consolidatedHistory = consolidateHistoryByBook(history, books);
 
   return (
     <div className="flex flex-col gap-8 w-full">
       <PageHeader
         kicker={`Reading log · ${user?.displayName || 'Scholar'}`}
         title="Your Reading Journey"
-        description="Every session, page and finished volume — in one place."
+        description="Your latest reading spot and progress for every volume you've opened."
       />
 
       {/* Editorial Statistics Strip */}
@@ -113,12 +111,12 @@ export function ReadingHistory({
             Recent Reading Sessions
           </h2>
           <span className="font-label text-xs text-ink-3 tabular-nums">
-            {sortedHistory.length}{' '}
-            {sortedHistory.length === 1 ? 'entry' : 'entries'}
+            {consolidatedHistory.length}{' '}
+            {consolidatedHistory.length === 1 ? 'volume' : 'volumes'}
           </span>
         </div>
 
-        {sortedHistory.length === 0 ? (
+        {consolidatedHistory.length === 0 ? (
           <EmptyState
             icon={<BookOpen className="w-6 h-6" aria-hidden="true" />}
             title="No sessions yet"
@@ -134,7 +132,7 @@ export function ReadingHistory({
           />
         ) : (
           <div className="flex flex-col divide-y divide-line/70">
-            {sortedHistory.map((entry, idx) => {
+            {consolidatedHistory.map((entry, idx) => {
               const linkedBook = bookMap.get(entry.bookId);
               const total = Math.max(
                 1,
@@ -143,10 +141,11 @@ export function ReadingHistory({
               const highest = linkedBook?.highestPageReached || entry.pageNumber;
               const pct = Math.min(100, Math.round((highest / total) * 100));
               const completed = linkedBook?.completed || pct >= 100;
+              const displayTitle = formatBookDisplayTitle(entry.bookTitle);
 
               return (
                 <article
-                  key={entry.historyId}
+                  key={entry.bookId}
                   className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-4 min-w-0">
@@ -164,8 +163,8 @@ export function ReadingHistory({
                       <span className="font-label text-xs font-medium text-accent">
                         {formatSessionTimestamp(entry.timestamp)}
                       </span>
-                      <h3 className="font-title text-base font-semibold text-ink truncate">
-                        {entry.bookTitle}
+                      <h3 className="font-title text-base font-semibold text-ink truncate" title={displayTitle}>
+                        {displayTitle}
                       </h3>
                       <p className="font-body text-xs text-ink-2">
                         {completed

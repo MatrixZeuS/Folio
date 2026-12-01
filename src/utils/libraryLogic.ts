@@ -379,3 +379,58 @@ export function extractAuthErrorCode(err: unknown): string | undefined {
   const candidate = (err as { code?: unknown }).code;
   return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : undefined;
 }
+
+export function consolidateHistoryByBook(
+  history: ReadingHistoryEntry[],
+  books: BookRecord[]
+): ReadingHistoryEntry[] {
+  const bookMap = new Map(books.map((b) => [b.bookId, b]));
+  const byBook = new Map<string, ReadingHistoryEntry>();
+
+  for (const entry of history) {
+    if (!entry.bookId) continue;
+    const existing = byBook.get(entry.bookId);
+    const linkedBook = bookMap.get(entry.bookId);
+
+    if (!existing) {
+      byBook.set(entry.bookId, {
+        ...entry,
+        bookTitle: linkedBook?.title || entry.bookTitle,
+        totalPages: Math.max(1, linkedBook?.totalPages || entry.totalPages || 1),
+        pageNumber:
+          linkedBook && linkedBook.currentPage > 0
+            ? linkedBook.currentPage
+            : Math.max(1, entry.pageNumber || 1),
+      });
+      continue;
+    }
+
+    const entryTime = entry.timestamp || '';
+    const existingTime = existing.timestamp || '';
+    const isNewer =
+      entryTime > existingTime ||
+      (entryTime === existingTime && entry.pageNumber > existing.pageNumber);
+
+    const nextTimestamp = isNewer ? entryTime : existingTime;
+    const nextPage =
+      linkedBook && linkedBook.currentPage > 0
+        ? linkedBook.currentPage
+        : isNewer
+          ? Math.max(1, entry.pageNumber || 1)
+          : existing.pageNumber;
+
+    byBook.set(entry.bookId, {
+      ...existing,
+      historyId: isNewer ? entry.historyId : existing.historyId,
+      bookTitle: linkedBook?.title || (isNewer ? entry.bookTitle : existing.bookTitle),
+      pageNumber: nextPage,
+      pagesRead: (existing.pagesRead || 0) + Math.max(0, entry.pagesRead || 0),
+      totalPages: Math.max(1, linkedBook?.totalPages || entry.totalPages || existing.totalPages || 1),
+      timestamp: nextTimestamp,
+    });
+  }
+
+  return Array.from(byBook.values()).sort((a, b) =>
+    (b.timestamp || '').localeCompare(a.timestamp || '')
+  );
+}
