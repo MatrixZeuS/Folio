@@ -326,6 +326,16 @@ export function subscribeToAuth(
   return onAuthStateChanged(auth, onUser);
 }
 
+export class AuthServiceError extends Error {
+  readonly code?: string;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'AuthServiceError';
+    this.code = code;
+  }
+}
+
 export function mapAuthErrorMessage(err: unknown): string {
   const code = (err as { code?: string })?.code || '';
   if (
@@ -345,7 +355,7 @@ export function mapAuthErrorMessage(err: unknown): string {
     return 'Passphrase is too weak; please use at least 8 characters with letters and numerals.';
   }
   if (code === 'auth/operation-not-allowed') {
-    return 'Email/Password sign-in is disabled in Firebase Console (Authentication → Sign-in method). Use Continue with Google or Visiting Scholar below, or enable Email/Password in Firebase Console.';
+    return 'Email/Password sign-in is disabled in Firebase Authentication. Use Continue with Google or Visiting Scholar below, or enable Email/Password in Firebase Console.';
   }
   if (code === 'auth/popup-blocked') {
     return 'Pop-up window was blocked by your browser. Allow pop-ups for this site and try Continue with Google again, or enter as Visiting Scholar.';
@@ -354,7 +364,7 @@ export function mapAuthErrorMessage(err: unknown): string {
     return 'Google sign-in window was closed before completion.';
   }
   if (code === 'auth/unauthorized-domain') {
-    return 'This preview domain is not listed under Authorized Domains in Firebase Authentication. You can still enter immediately as a Visiting Scholar.';
+    return 'This preview domain is not yet listed under Authorized Domains in Firebase Authentication. You can still enter immediately as a Visiting Scholar.';
   }
   if (code === 'auth/too-many-requests') {
     return 'Too many attempts. Please wait a moment before trying again.';

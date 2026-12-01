@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import type { CrestId, UserProfile } from '../types/user';
 import {
+  AuthServiceError,
   buildFallbackUserProfile,
   buildGuestProfile,
   ensureFirestoreUserProfile,
@@ -25,6 +26,7 @@ import {
   updateUserIdentityInFirestore,
 } from '../services/authService';
 import { isFirebaseConfigured } from '../services/firebase';
+import { extractAuthErrorCode } from '../utils/libraryLogic';
 
 interface AuthContextValue {
   user: UserProfile | null;
@@ -107,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const profile = await signInWithEmail(email, password);
       setUser(profile);
     } catch (err) {
-      throw new Error(mapAuthErrorMessage(err));
+      throw new AuthServiceError(mapAuthErrorMessage(err), extractAuthErrorCode(err));
     }
   }, []);
 
@@ -123,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const profile = await registerWithEmail(params);
         setUser(profile);
       } catch (err) {
-        throw new Error(mapAuthErrorMessage(err));
+        throw new AuthServiceError(mapAuthErrorMessage(err), extractAuthErrorCode(err));
       }
     },
     []
@@ -135,7 +137,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const profile = await signInWithGoogle();
       setUser(profile);
     } catch (err) {
-      throw new Error(mapAuthErrorMessage(err));
+      throw new AuthServiceError(mapAuthErrorMessage(err), extractAuthErrorCode(err));
     }
   }, []);
 
@@ -143,7 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await sendResetEmail(email);
     } catch (err) {
-      throw new Error(mapAuthErrorMessage(err));
+      throw new AuthServiceError(mapAuthErrorMessage(err), extractAuthErrorCode(err));
     }
   }, []);
 

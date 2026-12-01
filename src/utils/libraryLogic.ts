@@ -353,3 +353,19 @@ export function computeReaderPageGeometry(params: {
   };
 }
 
+export function buildFirebaseConsoleAuthUrl(
+  projectId: string | null | undefined,
+  tab: 'settings' | 'providers' = 'settings'
+): string | null {
+  const clean = (projectId || '').trim();
+  if (!clean || clean === 'remixed-project-id' || !/^[a-z0-9-]+$/i.test(clean)) {
+    return null;
+  }
+  return `https://console.firebase.google.com/project/${clean}/authentication/${tab}`;
+}
+
+export function extractAuthErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== 'object') return undefined;
+  const candidate = (err as { code?: unknown }).code;
+  return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : undefined;
+}

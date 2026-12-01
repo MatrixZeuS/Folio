@@ -6,6 +6,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CURATED_BOOKS } from '../../data/curatedBooks';
 import { useAuth } from '../../hooks/useAuth';
 import { generateBookCoverDataUrl } from '../../utils/canvasBookGenerator';
+import { extractAuthErrorCode } from '../../utils/libraryLogic';
+import { AuthErrorAlert, type AuthUiError } from './AuthErrorAlert';
 import { GuestAccess } from './GuestAccess';
 
 const ONBOARDING_STEPS = [
@@ -40,7 +42,7 @@ export function Login() {
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [resetMode, setResetMode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AuthUiError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const stepCovers = useMemo(
@@ -68,7 +70,7 @@ export function Login() {
     setNotice(null);
 
     if (!email.trim()) {
-      setError('Please enter your email address.');
+      setError({ message: 'Please enter your email address.' });
       return;
     }
 
@@ -80,7 +82,10 @@ export function Login() {
           'If an account exists for that email, a password reset link has been sent.'
         );
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to send reset email.');
+        setError({
+          message: err instanceof Error ? err.message : 'Unable to send reset email.',
+          code: extractAuthErrorCode(err),
+        });
       } finally {
         setSubmitting(false);
       }
@@ -88,7 +93,7 @@ export function Login() {
     }
 
     if (!password) {
-      setError('Please enter your password.');
+      setError({ message: 'Please enter your password.' });
       return;
     }
 
@@ -97,7 +102,10 @@ export function Login() {
       await signInEmail(email, password);
       navigate('/library');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed.');
+      setError({
+        message: err instanceof Error ? err.message : 'Sign-in failed.',
+        code: extractAuthErrorCode(err),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -112,7 +120,10 @@ export function Login() {
       await signInGoogle();
       navigate('/library');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      setError({
+        message: err instanceof Error ? err.message : 'Google sign-in failed.',
+        code: extractAuthErrorCode(err),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -222,14 +233,7 @@ export function Login() {
             </div>
           )}
 
-          {activeError && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-danger/10 border border-danger/30 text-danger font-body text-xs sm:text-sm"
-            >
-              {activeError}
-            </div>
-          )}
+          <AuthErrorAlert error={activeError} />
 
           {notice && (
             <div

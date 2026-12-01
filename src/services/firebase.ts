@@ -70,6 +70,7 @@ export const firebaseApp = app;
 export const db = firestoreInstance;
 export const auth = authInstance;
 export const storage = storageInstance;
+export const firebaseProjectId = resolvedConfig.projectId || '';
 
 export async function testConnection(): Promise<void> {
   if (!db) return;

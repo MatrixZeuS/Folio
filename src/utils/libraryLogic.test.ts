@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildFirebaseConsoleAuthUrl,
   computeLazyPageWindow,
   computeReaderPageGeometry,
   computeReadingProgressUpdate,
   deriveReadingStatistics,
+  extractAuthErrorCode,
   filterAndSortBooks,
   formatBookDisplayTitle,
   getInitials,
@@ -242,3 +244,23 @@ test('formatBookDisplayTitle title-cases raw lowercase filenames while preservin
     'Compendium of Celestial Cartography'
   );
 });
+
+test('buildFirebaseConsoleAuthUrl builds valid settings and providers links', () => {
+  assert.equal(
+    buildFirebaseConsoleAuthUrl('gen-lang-client-0796767968', 'settings'),
+    'https://console.firebase.google.com/project/gen-lang-client-0796767968/authentication/settings'
+  );
+  assert.equal(
+    buildFirebaseConsoleAuthUrl('gen-lang-client-0796767968', 'providers'),
+    'https://console.firebase.google.com/project/gen-lang-client-0796767968/authentication/providers'
+  );
+  assert.equal(buildFirebaseConsoleAuthUrl('remixed-project-id'), null);
+  assert.equal(buildFirebaseConsoleAuthUrl('invalid project!'), null);
+});
+
+test('extractAuthErrorCode safely extracts Firebase auth error codes', () => {
+  assert.equal(extractAuthErrorCode({ code: 'auth/unauthorized-domain' }), 'auth/unauthorized-domain');
+  assert.equal(extractAuthErrorCode(new Error('plain')), undefined);
+  assert.equal(extractAuthErrorCode(null), undefined);
+});
+

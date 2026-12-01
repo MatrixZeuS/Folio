@@ -5,7 +5,8 @@ import { BrandMark } from '../layout/NavigationBar';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import type { CrestId } from '../../types/user';
-import { validatePasswordStrength } from '../../utils/libraryLogic';
+import { extractAuthErrorCode, validatePasswordStrength } from '../../utils/libraryLogic';
+import { AuthErrorAlert, type AuthUiError } from './AuthErrorAlert';
 import { GuestAccess } from './GuestAccess';
 
 const CRESTS: Array<{ id: CrestId; label: string }> = [
@@ -29,7 +30,7 @@ export function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AuthUiError | null>(null);
 
   const activeError = error || authError;
 
@@ -41,7 +42,10 @@ export function Register() {
       await signInGoogle();
       navigate('/library');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      setError({
+        message: err instanceof Error ? err.message : 'Google sign-in failed.',
+        code: extractAuthErrorCode(err),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -53,20 +57,20 @@ export function Register() {
     clearAuthError();
 
     if (!displayName.trim()) {
-      setError('Please enter your name for your Ex-Libris profile.');
+      setError({ message: 'Please enter your name for your Ex-Libris profile.' });
       return;
     }
     if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address.');
+      setError({ message: 'Please enter a valid email address.' });
       return;
     }
     const pwdCheck = validatePasswordStrength(password);
     if (!pwdCheck.valid) {
-      setError(pwdCheck.message || 'Password does not meet security requirements.');
+      setError({ message: pwdCheck.message || 'Password does not meet security requirements.' });
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError({ message: 'Passwords do not match.' });
       return;
     }
 
@@ -80,7 +84,10 @@ export function Register() {
       });
       navigate('/library');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed.');
+      setError({
+        message: err instanceof Error ? err.message : 'Registration failed.',
+        code: extractAuthErrorCode(err),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -129,14 +136,7 @@ export function Register() {
             </span>
           </div>
 
-          {activeError && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-danger/10 border border-danger/30 text-danger font-body text-xs sm:text-sm"
-            >
-              {activeError}
-            </div>
-          )}
+          <AuthErrorAlert error={activeError} />
 
           <div className="space-y-3">
             <button
